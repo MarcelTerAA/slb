@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StageQuest – Stagevoorbereiding BPV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --groen:#2F80ED;--groen-dark:#155FA8;--groen-diep:#0F4580;--groen-licht:#E3F0FF;
+  --navy:#101828;--navy-2:#1f2a3d;--goud:#F2B632;--goud-d:#B9820F;
+  --grijs-licht:#F1EFE8;--grijs-mid:#5F5E5A;
+  --tekst:#1a1a1a;--tekst-mid:#4f4f4f;--tekst-licht:#6f6f6f;
+  --rand:#e0e0e0;--rand-mid:#ccc;--bg:#F3F7FC;--wit:#fff;
+  --rood:#C8372D;--radius:14px;--radius-sm:8px;
+  --kop:'Fredoka',-apple-system,'Segoe UI',Roboto,sans-serif;
+  --k:var(--groen);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--tekst);min-height:100vh;font-size:15px;line-height:1.6}
+body.arena-open{overflow:hidden}
+button{font-family:inherit;color:inherit}
+a{color:var(--groen-dark)}
+:focus-visible{outline:3px solid #1b6fd0;outline-offset:2px}
+h1,h2,h3,.kopfont{font-family:var(--kop);font-weight:600;letter-spacing:.01em}
+.container{max-width:820px;margin:0 auto;padding:1.25rem 1rem 4rem}
+
+/* ---------- HUD ---------- */
+.hud{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.hud-binnen{max-width:820px;margin:0 auto;padding:8px 1rem;display:flex;align-items:center;gap:12px}
+.hud-speler{display:flex;align-items:center;gap:9px;background:none;border:none;cursor:pointer;text-align:left;color:#fff;padding:2px;border-radius:10px;min-width:0}
+.hud-av{width:44px;height:44px;border-radius:50%;background:var(--navy-2);border:2px solid var(--goud);overflow:hidden;flex-shrink:0}
+.hud-av svg{width:100%;height:100%}
+.hud-naam{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.hud-naam b{font-family:var(--kop);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.hud-naam small{font-size:11.5px;color:#a9c0da;white-space:nowrap}
+.hud-xp{flex:1;min-width:0}
+.hud-lvl{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+.lvl-badge{background:var(--goud);color:#3b2a00;font-family:var(--kop);font-size:12px;padding:0 8px;border-radius:99px}
+.hud-xpgetal{margin-left:auto;font-variant-numeric:tabular-nums;color:#d6e4f3}
+.xpbalk{height:9px;background:#0b1828;border-radius:99px;overflow:hidden;margin:4px 0 2px;border:1px solid #2c4666}
+.xpbalk i{display:block;height:100%;background:linear-gradient(90deg,#78B7F3,#CFE7FF);border-radius:99px;transition:width .5s ease}
+.hud-xp small{font-size:11px;color:#a9c0da}
+.hud-knop{background:var(--navy-2);border:1px solid #2f4b70;border-radius:10px;padding:5px 10px;cursor:pointer;color:#fff;font-size:15px;display:flex;align-items:center;gap:3px;white-space:nowrap}
+.hud-knop:hover{background:#28456a}
+.hud-knop b{font-family:var(--kop)}
+.hud-knop span{font-size:11px;color:#a9c0da}
+
+/* ---------- knoppen ---------- */
+.knop{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;cursor:pointer;background:var(--wit);border:1.5px solid var(--rand-mid);padding:8px 15px;border-radius:10px;box-shadow:0 3px 0 var(--rand-mid);transition:transform .08s,box-shadow .08s,background .15s;text-decoration:none;color:var(--tekst)}
+.knop:hover{background:#f7f7f7}
+.knop:active{transform:translateY(2px);box-shadow:0 1px 0 var(--rand-mid)}
+.knop.primair{background:var(--groen);border-color:var(--groen-dark);color:#fff;box-shadow:0 3px 0 var(--groen-diep)}
+.knop.primair:hover{background:#2A72D6}
+.knop.primair:active{box-shadow:0 1px 0 var(--groen-diep)}
+.knop.goud{background:var(--goud);border-color:var(--goud-d);color:#3b2a00;box-shadow:0 3px 0 var(--goud-d)}
+.knop.klein{font-size:12.5px;padding:5px 10px;box-shadow:0 2px 0 var(--rand-mid)}
+.knop.groot{font-size:16px;padding:11px 20px}
+.knop[disabled]{opacity:.5;cursor:not-allowed}
+.acties{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:12px}
+
+/* ---------- kaart / map ---------- */
+.held{background:linear-gradient(135deg,var(--navy) 0%,#1d4f6e 55%,var(--groen) 100%);color:#fff;border-radius:var(--radius);padding:1.3rem 1.4rem;display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:1rem;position:relative;overflow:hidden}
+.held::after{content:'';position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.06)}
+.held h1{font-size:30px;line-height:1.1;font-weight:700}
+.held h1 span{color:var(--goud)}
+.held p{font-size:13px;opacity:.88;margin-top:3px}
+.held img{height:46px;width:auto;flex-shrink:0;position:relative;z-index:1}
+.welkom{background:#fff;border:2px solid var(--goud);border-radius:var(--radius);padding:1rem 1.2rem;margin-bottom:1rem;display:flex;gap:14px;align-items:center}
+.welkom .groot-emoji{font-size:42px}
+.welkom h2{font-size:19px}
+.welkom p{font-size:14px;color:var(--tekst-mid)}
+details.uitleg-spel{background:#fff;border:1px solid var(--rand);border-radius:var(--radius);padding:.7rem 1rem;margin-bottom:1rem;font-size:14px}
+details.uitleg-spel summary{cursor:pointer;font-weight:600}
+.regels{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin-top:9px;font-size:13.5px;color:var(--tekst-mid)}
+.regels div{display:flex;gap:8px}
+.wereld{position:relative;background:radial-gradient(circle at 20% 10%,#dcebff 0,transparent 40%),radial-gradient(circle at 85% 60%,#e7eefb 0,transparent 45%),#fbfcfe;border:1px solid var(--rand);border-radius:var(--radius);overflow:hidden;margin-bottom:1rem}
+.wereld svg.pad{position:absolute;inset:0;width:100%;height:100%}
+.knoop{position:absolute;transform:translate(-50%,-42px);background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;width:46%;max-width:240px;text-align:center}
+.knoop-cirkel{position:relative;width:84px;height:84px;border-radius:50%;background:#fff;border:5px solid var(--k);display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 5px 0 rgba(0,0,0,.12),0 8px 18px rgba(0,0,0,.08);transition:transform .15s}
+.knoop:hover .knoop-cirkel{transform:scale(1.07) rotate(-3deg)}
+.knoop-nr{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;background:var(--k);color:#fff;font-family:var(--kop);font-size:14px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.knoop.klaar .knoop-cirkel{background:#fff8e3;border-color:var(--goud)}
+.knoop.klaar .knoop-nr{background:var(--goud);color:#3b2a00}
+.knoop.nieuw .knoop-cirkel{filter:saturate(.75)}
+.knoop.volgende .knoop-cirkel{animation:puls 1.8s ease-in-out infinite}
+.knoop-ster{font-size:17px;letter-spacing:2px;color:#d3d3d3;margin-top:6px;line-height:1}
+.knoop-ster b{color:var(--goud);font-weight:400}
+.knoop-titel{font-family:var(--kop);font-size:15px;font-weight:600;line-height:1.2;margin-top:3px;color:var(--tekst)}
+.knoop-sub{font-size:11.5px;color:var(--tekst-licht)}
+.knoop-volgende{margin-top:4px;background:var(--k);color:#fff;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:1px 9px;border-radius:99px}
+.knoop.finish .knoop-cirkel{width:96px;height:96px;font-size:44px;border-color:var(--goud);background:linear-gradient(#fffbe9,#ffefb5)}
+.knoop.finish.dicht .knoop-cirkel{filter:grayscale(.6);opacity:.8}
+.kaart-acties{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kaart-acties .knop{flex-direction:column;gap:2px;font-size:13px;padding:10px 6px}
+.kaart-acties .knop span{font-size:22px}
+
+/* ---------- level ---------- */
+.lvl-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.terug{background:none;border:none;cursor:pointer;font-size:14px;font-weight:600;color:var(--tekst-mid);display:inline-flex;gap:6px;align-items:center;padding:4px 0}
+.terug:hover{color:var(--groen-dark)}
+.lvl-pillen{display:flex;gap:5px}
+.lvl-pil{width:34px;height:34px;border-radius:50%;border:2px solid var(--rand-mid);background:#fff;font-family:var(--kop);font-weight:600;cursor:pointer;font-size:14px;position:relative}
+.lvl-pil.actief{background:var(--k);border-color:var(--k);color:#fff}
+.lvl-pil.klaar::after{content:'★';position:absolute;top:-8px;right:-6px;font-size:13px;color:var(--goud)}
+.banner{background:var(--k);background:linear-gradient(135deg,var(--k),color-mix(in srgb,var(--k) 70%,#1E2426));color:#fff;border-radius:var(--radius);padding:1.2rem 1.3rem 1.1rem;margin-bottom:1rem;position:relative;overflow:hidden}
+.banner::before{content:attr(data-icoon);position:absolute;right:10px;bottom:-22px;font-size:110px;opacity:.16;line-height:1}
+.banner-lvl{font-family:var(--kop);font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.9}
+.banner h1{font-size:26px;line-height:1.15;margin:2px 0 6px;font-weight:700;max-width:90%}
+.banner p{font-size:14px;opacity:.95;max-width:640px}
+.banner-stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;position:relative;z-index:1}
+.chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:2px 11px;font-size:12.5px;font-weight:600}
+.chip .ster{color:var(--goud)}
+.blok-kop{display:flex;align-items:center;gap:8px;font-family:var(--kop);font-size:18px;font-weight:600;margin:1.4rem 0 .6rem}
+.blok-kop small{font-family:-apple-system,'Segoe UI',sans-serif;font-size:12.5px;font-weight:500;color:var(--tekst-licht)}
+.scene{background:#fff;border:1px solid var(--rand);border-left:5px solid var(--k);border-radius:var(--radius);padding:1rem 1.2rem}
+.scene-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tekst-licht);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.scene-tekst{font-size:17px;font-style:italic;line-height:1.6;margin:6px 0 10px}
+.scene-vraag{font-size:14.5px;font-weight:600;color:var(--groen-diep);background:var(--groen-licht);border-radius:var(--radius-sm);padding:9px 12px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.game-kaart{background:linear-gradient(145deg,#1b2f4a,#22466a);color:#fff;border-radius:var(--radius);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden;box-shadow:0 4px 0 #0e1b2c}
+.game-kaart .g-emoji{font-size:34px;line-height:1}
+.game-kaart h3{font-size:18px}
+.game-kaart p{font-size:13.5px;color:#cfdced;flex:1}
+.game-kaart .g-status{font-size:12px;color:#9ef0c9;font-weight:600}
+.game-kaart .knop{align-self:flex-start;margin-top:4px}
+.missie{background:#fff;border:1px solid var(--rand);border-radius:var(--radius);margin-bottom:.7rem;overflow:hidden}
+.missie>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:.8rem 1.1rem;cursor:pointer}
+.missie>summary::-webkit-details-marker{display:none}
+.missie>summary:hover{background:#fafafa}
+.m-icoon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.m-titel{flex:1;font-family:var(--kop);font-size:16.5px;font-weight:600;line-height:1.25}
+.m-status{font-size:12px;font-weight:700;color:var(--tekst-licht);white-space:nowrap}
+.m-status.klaar{color:var(--groen-dark)}
+.m-pijl{color:var(--tekst-licht);transition:transform .2s}
+.missie[open] .m-pijl{transform:rotate(180deg)}
+.m-body{padding:1rem 1.1rem 1.1rem;border-top:1px solid var(--rand)}
+.m-uitleg{font-size:14px;color:var(--tekst-mid);margin-bottom:.9rem;white-space:pre-line}
+.opdracht{border:1px solid var(--rand);border-radius:10px;padding:.85rem;margin-bottom:.7rem;background:#fbfbfb}
+.opdracht-titel{font-size:14px;font-weight:600;display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.opdracht-titel .t{flex:1;min-width:150px}
+.nr{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:50%;background:var(--k);color:#fff;font-size:11.5px;font-weight:700;flex-shrink:0}
+.xp-chip{font-size:11.5px;font-weight:700;border-radius:99px;padding:1px 9px;background:#eef1f6;color:#4a5d77;white-space:nowrap}
+.xp-chip.klaar{background:var(--groen-licht);color:var(--groen-diep)}
+.opdracht-info{font-size:13.5px;color:var(--tekst-mid);margin-bottom:7px;white-space:pre-line}
+textarea{width:100%;border:1.5px solid var(--rand-mid);border-radius:var(--radius-sm);padding:10px 12px;font-size:14px;font-family:inherit;color:var(--tekst);background:#fff;resize:vertical;min-height:105px;line-height:1.55}
+textarea:focus{outline:none;border-color:var(--groen);box-shadow:0 0 0 3px rgba(47,128,237,.18)}
+textarea::placeholder{color:#a8a8a8}
+.checklist{list-style:none}
+.check{width:100%;display:flex;gap:10px;align-items:flex-start;text-align:left;background:none;border:none;border-bottom:1px solid #eee;padding:7px 2px;font-size:13.5px;cursor:pointer;line-height:1.4;color:var(--tekst-mid)}
+.check:last-child{border-bottom:none}
+.cb{width:20px;height:20px;border:2px solid var(--rand-mid);border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;font-size:12px;color:#fff;font-weight:700;margin-top:1px}
+.check[aria-checked="true"] .cb{background:var(--groen);border-color:var(--groen)}
+.check[aria-checked="true"] .cb::after{content:'✓'}
+.check[aria-checked="true"]{color:var(--tekst)}
+.rollen{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-bottom:.8rem}
+.rol{background:#fff8ec;border:1px solid #f0dcb6;border-radius:10px;padding:9px 11px}
+.rol b{display:block;font-size:13px;margin-bottom:2px}
+.rol p{font-size:12.5px;color:var(--tekst-mid);line-height:1.45}
+.rol-knop{margin-top:10px}
+.stappen{margin:0 0 .8rem 1.3rem;display:grid;gap:4px;font-size:14px;line-height:1.45}
+.stappen li::marker{font-weight:700;color:var(--k,#2F80ED)}
+.rol-knop.gedaan{background:var(--groen-licht);border-color:#8fcfb5;color:var(--groen-diep)}
+.ai-tip{background:#FAEEDA;border-radius:var(--radius-sm);padding:10px 13px;margin:.9rem 0;font-size:13.5px;color:#633806;display:flex;gap:8px}
+.cv-veld{margin-bottom:.8rem}
+.cv-veld label{font-size:13px;font-weight:700;color:var(--tekst-mid);display:flex;gap:7px;align-items:center;margin-bottom:4px;flex-wrap:wrap}
+.cv-veld textarea{min-height:82px}
+.buit{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.buit-item{display:flex;gap:10px;align-items:center;background:#fff;border:2px dashed var(--rand-mid);border-radius:12px;padding:9px 11px;font-size:13.5px}
+.buit-item .b-emoji{font-size:26px;filter:grayscale(1);opacity:.45}
+.buit-item.binnen{border:2px solid var(--goud);background:#fffaf0}
+.buit-item.binnen .b-emoji{filter:none;opacity:1}
+.buit-item small{display:block;color:var(--tekst-licht);font-size:11.5px}
+.dossier-tekst{font-size:13.5px;color:var(--tekst-mid);margin-top:8px}
+details.docent{background:var(--grijs-licht);border-radius:var(--radius-sm);padding:.6rem .9rem;margin-top:1.2rem;font-size:13.5px;color:var(--grijs-mid)}
+details.docent summary{cursor:pointer;font-weight:600}
+details.docent p{margin-top:6px}
+.lvl-onder{display:flex;justify-content:space-between;gap:10px;margin-top:1.4rem;flex-wrap:wrap}
+.dossier-uitleg{background:var(--groen-licht);border-radius:var(--radius-sm);padding:10px 13px;font-size:13.5px;color:var(--groen-diep);margin-bottom:.8rem}
+.opslag{margin:6px 0 8px 18px;font-size:13.5px;color:var(--tekst-mid)}
+
+/* ---------- arena (spelvenster) ---------- */
+.arena{position:fixed;inset:0;z-index:40;background:rgba(10,20,35,.72);display:flex;align-items:flex-start;justify-content:center;padding:3vh 12px;overflow-y:auto}
+.arena[hidden]{display:none}
+.arena-kaart{background:var(--bg);width:100%;max-width:720px;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.4);overflow:hidden;animation:popIn .22s ease both}
+.arena-kop{background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;padding:11px 16px}
+.arena-kop h2{flex:1;font-size:19px;outline:none}
+.sluit{background:rgba(255,255,255,.12);border:none;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px}
+.sluit:hover{background:rgba(255,255,255,.25)}
+.arena-body{padding:1.1rem 1.2rem 1.3rem}
+.arena.groot .arena-kaart{max-width:1100px}
+.groot-tekst{font-size:clamp(22px,3.2vw,38px);font-style:italic;line-height:1.55;margin:1rem 0 1.4rem}
+.groot-vraag{font-size:clamp(17px,2.2vw,26px);font-weight:600;color:var(--groen-diep);background:var(--groen-licht);border-left:6px solid var(--groen);border-radius:10px;padding:1rem 1.2rem}
+.voortgang-g{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--tekst-licht);font-weight:600;margin-bottom:8px;gap:8px}
+.vraag-kop{font-family:var(--kop);font-size:21px;line-height:1.3;margin-bottom:12px}
+.opties{display:grid;gap:8px}
+.optie{text-align:left;background:#fff;border:2px solid var(--rand);border-radius:12px;padding:11px 14px;font-size:15px;cursor:pointer;box-shadow:0 3px 0 var(--rand);transition:transform .08s,border-color .15s}
+.optie:hover{border-color:var(--groen)}
+.optie:active{transform:translateY(2px);box-shadow:0 1px 0 var(--rand)}
+.optie.goed{border-color:var(--groen);background:var(--groen-licht)}
+.optie.fout{border-color:var(--rood);background:#fdecea}
+.fb{border-radius:12px;padding:11px 14px;font-size:14.5px;margin-top:12px;line-height:1.5}
+.fb.goed{background:var(--groen-licht);color:var(--groen-diep);border-left:5px solid var(--groen)}
+.fb.half{background:#fff4dc;color:#6b4a00;border-left:5px solid var(--goud)}
+.fb.fout{background:#fdecea;color:#8a2219;border-left:5px solid var(--rood)}
+.fb b{display:block;margin-bottom:2px}
+.startscherm{text-align:center;padding:.6rem 0}
+.startscherm .s-emoji{font-size:64px;line-height:1.1}
+.startscherm p{color:var(--tekst-mid);max-width:520px;margin:.5rem auto 0}
+.schakel{display:inline-flex;gap:8px;align-items:center;font-size:13.5px;margin-top:12px;cursor:pointer}
+.schakel input{width:18px;height:18px;accent-color:var(--groen)}
+.resultaat{text-align:center}
+.res-sterren{font-size:44px;letter-spacing:6px;color:#d6d6d6;line-height:1.1}
+.res-sterren b{color:var(--goud);font-weight:400}
+.resultaat h3{font-size:24px;margin:.3rem 0}
+.resultaat p{color:var(--tekst-mid);max-width:520px;margin:0 auto}
+.res-score{display:inline-flex;gap:14px;margin:.8rem 0;flex-wrap:wrap;justify-content:center}
+.res-score span{background:#fff;border:1px solid var(--rand);border-radius:12px;padding:6px 14px;font-size:13px;color:var(--tekst-mid)}
+.res-score b{display:block;font-family:var(--kop);font-size:22px;color:var(--tekst)}
+.resultaat .acties{justify-content:center}
+
+/* personage-test uitslag */
+.klasse-kaart{background:linear-gradient(145deg,var(--navy),#22466a);color:#fff;border-radius:16px;padding:1.1rem;display:flex;gap:16px;align-items:center;text-align:left;margin:.6rem 0}
+.klasse-kaart .k-emoji{font-size:58px}
+.klasse-kaart h3{font-size:24px;color:var(--goud)}
+.klasse-kaart p{color:#dbe6f3;font-size:14px}
+.klasse-kaart ul{margin:6px 0 0 18px;font-size:13.5px;color:#dbe6f3}
+.balken{display:grid;gap:5px;margin:.7rem 0;text-align:left}
+.balk-rij{display:grid;grid-template-columns:150px 1fr 40px;gap:8px;align-items:center;font-size:13px}
+.balk-rij i{display:block;height:10px;border-radius:99px;background:var(--groen)}
+.balk-bg{background:#e4e8ef;border-radius:99px;overflow:hidden}
+
+/* personage-editor */
+.editor{display:grid;grid-template-columns:190px 1fr;gap:18px}
+.editor-pre{background:linear-gradient(#e7eefb,#fbfcfe);border-radius:16px;padding:10px;text-align:center}
+.editor-pre svg{width:100%;height:auto}
+.editor-pre b{font-family:var(--kop);display:block}
+.veld-groep{margin-bottom:11px}
+.veld-groep>span{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tekst-licht);margin-bottom:5px}
+.stalen{display:flex;flex-wrap:wrap;gap:6px}
+.staal{width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--rand-mid);cursor:pointer}
+.staal[aria-pressed="true"]{box-shadow:0 0 0 3px var(--groen)}
+.stijl-knop{border:2px solid var(--rand);background:#fff;border-radius:9px;padding:4px 9px;font-size:12.5px;cursor:pointer}
+.stijl-knop[aria-pressed="true"]{border-color:var(--groen);background:var(--groen-licht);font-weight:600}
+.naamveld{width:100%;border:1.5px solid var(--rand-mid);border-radius:9px;padding:8px 11px;font-size:15px;font-family:inherit}
+
+/* swipe */
+.swipe-veld{position:relative;height:350px;max-width:360px;margin:0 auto}
+.swipe-kaart{position:absolute;inset:0;background:#fff;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.15);padding:1.1rem;display:flex;flex-direction:column;gap:6px;touch-action:pan-y;user-select:none;transition:transform .25s ease,opacity .25s}
+.swipe-kaart.achter{transform:scale(.95) translateY(12px);opacity:.75}
+.swipe-kaart.achter2{transform:scale(.9) translateY(24px);opacity:.5}
+.swipe-kaart.top{cursor:grab;z-index:2}
+.swipe-kaart.sleept{transition:none;cursor:grabbing}
+.swipe-kaart.weg-links{transform:translateX(-140%) rotate(-25deg);opacity:0}
+.swipe-kaart.weg-rechts{transform:translateX(140%) rotate(25deg);opacity:0}
+.sw-emoji{font-size:54px;text-align:center;background:var(--groen-licht);border-radius:12px;padding:6px 0}
+.sw-naam{font-family:var(--kop);font-size:20px;line-height:1.2}
+.sw-type{font-size:12px;font-weight:700;color:var(--groen-dark);text-transform:uppercase;letter-spacing:.05em}
+.sw-regel{font-size:13.5px;color:var(--tekst-mid);display:flex;gap:7px}
+.sw-stempel{position:absolute;top:22px;font-family:var(--kop);font-size:26px;border:4px solid;border-radius:10px;padding:0 10px;opacity:0;transform:rotate(-12deg)}
+.sw-stempel.ja{left:18px;color:var(--groen);border-color:var(--groen)}
+.sw-stempel.nee{right:18px;color:var(--rood);border-color:var(--rood);transform:rotate(12deg)}
+.swipe-knoppen{display:flex;justify-content:center;gap:14px;margin-top:16px}
+.rond{width:64px;height:64px;border-radius:50%;border:none;font-size:28px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15);background:#fff}
+.rond.nee{color:var(--rood)}
+.rond.ja{background:var(--groen);color:#fff}
+.rond:active{transform:translateY(2px)}
+
+/* cv-blik */
+.cv-papier{background:#fff;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.12);padding:16px 18px;font-size:13px;line-height:1.5;transition:filter .4s}
+.cv-papier.vervaagd{filter:blur(5px)}
+.cv-papier h4{font-family:var(--kop);font-size:20px}
+.cv-papier .cv-sec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--groen-dark);margin-top:8px}
+.timer{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-weight:700;font-variant-numeric:tabular-nums}
+.timer-balk{flex:1;height:10px;background:#e4e8ef;border-radius:99px;overflow:hidden}
+.timer-balk i{display:block;height:100%;background:linear-gradient(90deg,var(--rood),var(--goud));border-radius:99px;transition:width 1s linear}
+
+/* social (Tom) */
+.profiel{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.profiel .av-rond{width:56px;height:56px}
+.av-rond{border-radius:50%;overflow:hidden;background:#e7eefb;flex-shrink:0;display:block}
+.av-rond svg{width:100%;height:100%;display:block}
+.posts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.post{background:#fff;border:2px solid var(--rand);border-radius:14px;padding:9px 11px;text-align:left;cursor:pointer;font-size:13.5px;line-height:1.45;position:relative}
+.post:hover{border-color:#9bb3d1}
+.post .p-beeld{font-size:30px;display:block;background:#f2f5fa;border-radius:9px;text-align:center;margin-bottom:6px;padding:4px 0}
+.post .p-meta{font-size:11px;color:var(--tekst-licht);display:block;margin-top:4px}
+.post.rood{border-color:var(--rood);background:#fdecea}
+.post.groen{border-color:var(--groen);background:var(--groen-licht)}
+.post .p-mark{position:absolute;top:6px;right:8px;font-size:18px}
+
+/* telefoon (bellen) */
+.toestel{max-width:400px;margin:0 auto;background:#0f1b28;border-radius:30px;padding:12px;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.scherm{background:#eef3f9;border-radius:22px;overflow:hidden}
+.scherm-kop{background:#1c2b3a;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:13px}
+.scherm-kop .av-rond{width:38px;height:38px;background:#d8e8f5}
+.scherm-kop b{display:block;font-size:14.5px}
+.chat{padding:12px;display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto}
+.bel-ballon{max-width:85%;padding:8px 12px;border-radius:16px;font-size:14px;line-height:1.45;animation:popIn .2s ease both}
+.bel-ballon.ander{background:#fff;align-self:flex-start;border-bottom-left-radius:4px}
+.bel-ballon.jij{background:#2f77b5;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.indruk{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--tekst-mid);margin:10px 0}
+.indruk .timer-balk i{background:linear-gradient(90deg,#f0b43c,var(--groen))}
+
+/* mail-fouten */
+.mail-doc{background:#fff;border-radius:12px;box-shadow:0 3px 12px rgba(0,0,0,.08);overflow:hidden}
+.mail-regel{padding:7px 14px;border-bottom:1px solid #eee;font-size:13.5px;color:var(--tekst-mid)}
+.mail-body{padding:12px 14px;font-size:15px;line-height:1.8}
+.seg{background:none;border:none;border-bottom:2px dotted #b9c4d3;font:inherit;color:inherit;cursor:pointer;padding:0 1px;text-align:left;border-radius:3px}
+.seg:hover{background:#eef3fa}
+.seg.rood{background:#fdecea;border-bottom-color:var(--rood);color:#8a2219}
+.seg.prima{background:#f1f4f8;border-bottom-color:transparent;color:var(--tekst-licht)}
+
+/* eindbaas */
+.baas{display:flex;gap:14px;align-items:center;background:linear-gradient(145deg,#2b1631,#4a2257);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.baas .av-rond{width:76px;height:76px;background:#f3e3f6;border:3px solid var(--goud)}
+.baas b{font-family:var(--kop);font-size:18px;display:block}
+.baas small{color:#e4c9ea}
+.baas-meter{flex:1}
+.baas-meter .timer-balk{background:#2a1230;height:14px;border:1px solid #7b4a86}
+.baas-meter .timer-balk i{background:linear-gradient(90deg,#f0b43c,#3fd69c)}
+.spreek{background:#fff;border-radius:14px;padding:11px 14px;font-size:16px;font-weight:600;position:relative;margin-bottom:11px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+
+/* dilemma */
+.dilemma{background:#fff;border-radius:16px;padding:1.2rem;font-size:18px;line-height:1.45;font-family:var(--kop);font-weight:500;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.08);min-height:120px;display:flex;align-items:center;justify-content:center}
+.dk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.dk button{font-size:18px;padding:14px}
+
+/* rugzak, badges, certificaat */
+.rugzak-lijst{display:grid;gap:7px}
+.rz{display:flex;gap:11px;align-items:center;background:#fff;border-radius:12px;padding:9px 12px;border:2px dashed var(--rand-mid)}
+.rz.binnen{border:2px solid var(--goud);background:#fffaf0}
+.rz .b-emoji{font-size:26px}
+.rz:not(.binnen) .b-emoji{filter:grayscale(1);opacity:.4}
+.rz .rz-tekst{flex:1;font-size:14px;line-height:1.35}
+.rz small{display:block;color:var(--tekst-licht);font-size:12px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.badge{background:#fff;border-radius:14px;padding:12px 10px;text-align:center;border:2px solid var(--goud)}
+.badge .bd-emoji{font-size:38px;line-height:1.2}
+.badge b{display:block;font-family:var(--kop);font-size:15px;line-height:1.2;margin:3px 0}
+.badge small{font-size:12px;color:var(--tekst-mid);line-height:1.35;display:block}
+.badge.dicht{border:2px dashed var(--rand-mid);background:#f7f8fa}
+.badge.dicht .bd-emoji{filter:grayscale(1) brightness(1.4);opacity:.45}
+.cert{background:#fffdf6;border:6px double var(--goud-d);border-radius:12px;padding:1.4rem 1.2rem;text-align:center;position:relative}
+.cert img{height:40px}
+.cert h3{font-size:30px;color:var(--groen-diep);margin:.5rem 0 0}
+.cert .c-naam{font-family:var(--kop);font-size:28px;font-weight:700;margin:.4rem 0;color:var(--navy)}
+.cert .c-av{width:110px;height:128px;margin:0 auto}
+.cert p{color:var(--tekst-mid);font-size:14.5px}
+.cert .c-stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:.8rem 0}
+.cert .c-stats span{background:#fff;border:1px solid #ecd9a6;border-radius:10px;padding:4px 12px;font-size:13px}
+.cert .c-datum{font-size:12.5px;color:var(--tekst-licht);margin-top:.6rem}
+.mist{background:#fff;border-radius:12px;padding:10px 13px;margin-top:8px;font-size:14px}
+.mist li{margin-left:18px}
+
+/* toasts + confetti */
+.toasts{position:fixed;right:14px;bottom:14px;z-index:60;display:flex;flex-direction:column;gap:8px;align-items:flex-end;max-width:calc(100vw - 28px)}
+.toast{background:var(--navy);color:#fff;border:2px solid var(--goud);border-radius:14px;padding:9px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:toastIn .3s cubic-bezier(.2,1.4,.5,1) both;font-size:14px;max-width:360px}
+.toast .t-emoji{font-size:28px}
+.toast b{display:block;font-family:var(--kop);font-size:15px;color:var(--goud)}
+.toast.weg{animation:toastUit .3s ease both}
+.snipper{position:fixed;top:-12px;width:9px;height:14px;z-index:70;pointer-events:none;animation:vallen linear forwards}
+.print-cert{display:none}
+.opnieuw-link{display:block;margin:16px auto 0;background:none;border:none;color:var(--tekst-licht);font-size:13px;cursor:pointer;text-decoration:underline;padding:4px 8px}
+.opnieuw-link:hover{color:var(--rood)}
+.reset-keuze{border:2px solid var(--rand);border-radius:14px;background:#fff;padding:12px 14px;margin-bottom:10px}
+.reset-keuze h3{font-size:17px;margin-bottom:2px}
+.reset-keuze p{font-size:13.5px;color:var(--tekst-mid)}
+.knop.gevaar{background:var(--rood);border-color:#9b2a22;color:#fff;box-shadow:0 3px 0 #7d211b}
+.knop.gevaar:hover{background:#b02f26}
+
+@keyframes puls{0%,100%{box-shadow:0 5px 0 rgba(0,0,0,.12),0 0 0 0 color-mix(in srgb,var(--k) 55%,transparent)}50%{box-shadow:0 5px 0 rgba(0,0,0,.12),0 0 0 12px transparent}}
+@keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes toastIn{from{opacity:0;transform:translateY(20px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes toastUit{to{opacity:0;transform:translateX(30px)}}
+@keyframes vallen{to{transform:translateY(105vh) rotate(600deg)}}
+@keyframes schud{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.schud{animation:schud .35s ease}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+@media(max-width:640px){
+  .hud-binnen{gap:8px;padding:7px 10px}
+  .hud-naam{display:none}
+  .hud-av{width:38px;height:38px}
+  .hud-xp small{display:none}
+  .hud-knop{padding:4px 7px}
+  .held h1{font-size:24px}
+  .held{flex-direction:column;align-items:flex-start}
+  .regels{grid-template-columns:1fr}
+  .kaart-acties{grid-template-columns:1fr 1fr}
+  .knoop{width:48%}
+  .knoop-cirkel{width:70px;height:70px;font-size:30px}
+  .knoop-titel{font-size:13.5px}
+  .lvl-pillen{display:none}
+  .banner h1{font-size:22px}
+  .posts{grid-template-columns:1fr}
+  .editor{grid-template-columns:1fr}
+  .editor-pre svg{max-width:150px}
+  .balk-rij{grid-template-columns:110px 1fr 36px}
+  .klasse-kaart{flex-direction:column;text-align:center}
+  .arena{padding:0}
+  .arena-kaart{border-radius:0;min-height:100vh}
+}
+@media print{
+  body>*:not(#print-cert){display:none!important}
+  .print-cert{display:block!important;padding:2cm}
+  body{background:#fff}
+}
+
+/* =================================================================
+   Huisstijl Ter AA (zelfde als slb-periode6.html en slb-doorstroomkeuze.html):
+   Poppins, basiskleur #EFA242, lichte vlakken, donkere knoppen.
+   ================================================================= */
+:root{
+  --basis:#EFA242; --oranje:#FF5900; --paars:#9447F0;
+  --l-geel:#FFE398; --l-zalm:#F8CBAF; --l-mint:#A6EBC7; --l-lila:#E5C7FE; --l-blauw:#B2C6D3;
+  --d-oker:#CD963C; --d-oranje:#D2652A; --d-groen:#3D6B52; --d-paars:#5A4494; --d-grijs:#53666B;
+  --lijn:#E4E1DA; --vlak:#FBF8F2;
+  --groen:#1E2426; --groen-dark:#1E2426; --groen-diep:#1E2426; --groen-licht:var(--l-geel);
+  --navy:#1E2426; --navy-2:#2E3739; --goud:#EFA242; --goud-d:#CD963C;
+  --tekst:#1E2426; --tekst-mid:#53666B; --tekst-licht:#6E7C80;
+  --rand:var(--lijn); --rand-mid:#D5D0C6; --bg:#FFFFFF;
+  --kop:Poppins,Arial,sans-serif; --radius:18px;
+  --ok:#1D9E75; --ok-licht:#E1F5EE;
+}
+body{font-family:Poppins,Arial,sans-serif;background:var(--bg)}
+h1,h2,h3,.kopfont{font-weight:600;letter-spacing:-.01em}
+a{color:var(--tekst);text-decoration-color:var(--basis)}
+:focus-visible{outline:3px solid var(--oranje)}
+/* HUD */
+.hud{background:var(--tekst)}
+.hud-av{border-color:var(--basis);background:var(--navy-2)}
+.hud-naam small,.hud-xp small,.hud-knop span{color:#C9C3B8}
+.hud-xpgetal{color:#F3EEE5}
+.xpbalk{background:#12181A;border-color:#3A4447}
+.xpbalk i{background:linear-gradient(90deg,var(--basis),var(--l-geel))}
+.hud-knop{background:var(--navy-2);border-color:#3A4447;border-radius:999px}
+.hud-knop:hover{background:#3A4447}
+.lvl-badge{background:var(--basis);color:var(--tekst)}
+/* knoppen zoals de SLB-pagina's */
+.knop{border-radius:999px;border:1.5px solid var(--lijn);box-shadow:none;font-weight:600}
+.knop:hover{background:var(--vlak)}
+.knop:active{transform:translateY(1px);box-shadow:none}
+.knop.primair{background:var(--tekst);border-color:var(--tekst);color:#fff;box-shadow:none}
+.knop.primair:hover{background:#000}
+.knop.goud{background:var(--oranje);border-color:var(--oranje);color:#fff;box-shadow:none}
+.knop.goud:hover{background:#E54F00}
+.knop.klein{box-shadow:none}
+/* kop van de kaart: zacht geel vlak zoals de hero van de SLB-module */
+.held{background:var(--l-geel);color:var(--tekst);border-radius:24px}
+.held::after{background:var(--basis);opacity:.35}
+.held h1 span{color:var(--d-oranje)}
+.held p{opacity:1;color:var(--tekst)}
+.welkom{border-color:var(--basis);border-radius:var(--radius)}
+details.uitleg-spel,.missie,.scene,details.docent{border:1.5px solid var(--lijn);border-radius:var(--radius)}
+.wereld{background:radial-gradient(circle at 20% 10%,var(--l-geel) 0,transparent 40%),radial-gradient(circle at 85% 60%,var(--l-zalm) 0,transparent 45%),var(--vlak);border:1.5px solid var(--lijn);border-radius:24px}
+.missie>summary:hover{background:var(--vlak)}
+.blok-kop{color:var(--tekst)}
+.blok-kop::after{content:"";flex:1;height:1.5px;background:var(--lijn)}
+.scene-vraag{background:var(--l-geel);color:var(--tekst)}
+.lvl-pil.actief{border-color:var(--k)}
+.banner{border-radius:24px}
+.game-kaart,.klasse-kaart{background:linear-gradient(145deg,var(--tekst),#3A4447);box-shadow:none;border:0}
+.game-kaart p,.game-kaart .g-status,.klasse-kaart p,.klasse-kaart ul{color:#E8E3DA}
+.klasse-kaart h3{color:var(--basis)}
+.arena-kaart{border-radius:22px}
+.arena-kop{background:var(--tekst)}
+.toast{background:var(--tekst);border-color:var(--basis)}
+.toast b{color:var(--basis)}
+.cert h3{color:var(--d-oranje)}
+.xp-chip{background:var(--vlak);color:var(--tekst-mid)}
+.editor-pre,.av-rond,.scherm-kop .av-rond{background:var(--l-geel)}
+.post .p-beeld,.scherm{background:var(--vlak)}
+.seg:hover{background:var(--l-geel)}
+.stappen li::marker{color:var(--k,var(--d-oranje))}
+.rol-knop.gedaan{background:var(--l-mint);border-color:var(--d-groen);color:var(--tekst)}
+/* goed/fout blijft groen/rood: dat is feedback, geen huisstijl */
+.optie.goed,.post.groen{border-color:var(--ok);background:var(--ok-licht)}
+.fb.goed{background:var(--ok-licht);color:#085041;border-left-color:var(--ok)}
+.eerst-personage{background:var(--l-geel);border-left:6px solid var(--basis);border-radius:12px;padding:10px 13px;margin-bottom:14px;font-size:14px;color:var(--tekst)}
+.eerst-personage b{display:block;font-size:16px;margin-bottom:2px}
+/* onderaan: terug naar de SLB-beginpagina + colofon */
+.voet{max-width:820px;margin:0 auto;padding:0 1rem 2rem;text-align:center;font-size:14px}
+.voet a{color:var(--tekst-mid);font-weight:600}
+.voet a:hover{color:var(--tekst)}
+/* in het popupvenster van het BPV-menu: ruimte voor de sluitknop (×) rechtsboven */
+.in-popup .hud-binnen{padding-right:66px}
+.in-popup .arena{padding-top:64px}
+@media(max-width:640px){.in-popup .arena{padding-top:58px}}
+</style>
+</head>
+<body>
+<script>try{ if(window.self!==window.top) document.documentElement.classList.add('in-popup'); }catch(e){ document.documentElement.classList.add('in-popup'); }</script>
+<header class="hud" id="hud"></header>
+<main class="container" id="app"></main>
+<footer class="voet"><a href="./">← Terug naar de beginpagina</a></footer>
+<div id="arena" class="arena" hidden>
+  <div class="arena-kaart" role="dialog" aria-modal="true" aria-labelledby="arena-titel">
+    <div class="arena-kop"><h2 id="arena-titel" tabindex="-1"></h2><button class="sluit" data-a="sluit" aria-label="Sluiten">✕</button></div>
+    <div id="arena-body" class="arena-body"></div>
+  </div>
+</div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div id="print-cert" class="print-cert"></div>
+<script>
+var LOGO = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 136.12 60.18%22 fill=%22%231E2426%22 fill-rule=%22evenodd%22%3E%3Cpath d=%22M136.02 41.34L131.17 29.63C131.03 29.30 130.65 29.17 130.34 29.35C128.32 30.49 126.26 31.55 124.14 32.54L113.75 0.68C113.62 0.27 113.23 0.00 112.80 0.00L98.95 0.00C98.52 0.00 98.14 0.27 98.00 0.68L82.62 47.82L82.62 47.83L67.23 0.68C67.10 0.27 66.71 0.00 66.29 0.00L52.43 0.00C52.00 0.00 51.62 0.27 51.48 0.68L38.39 40.81C38.39 40.81 38.39 40.81 38.38 40.81C36.39 40.79 33.69 40.67 30.72 40.34C30.42 40.31 30.14 40.51 30.08 40.81L27.72 53.23C27.66 53.52 27.86 53.79 28.15 53.82C30.07 54.04 32.02 54.21 33.97 54.33C33.97 54.33 33.98 54.33 33.97 54.33L32.06 60.18C32.06 60.18 32.06 60.18 32.06 60.18L48.12 60.18C48.12 60.18 48.12 60.18 48.12 60.18C48.97 57.18 49.86 54.04 49.86 54.04C55.95 53.47 62.00 52.34 67.90 50.68C67.89 50.68 69.33 55.79 70.57 60.18L70.58 60.18L94.65 60.18L94.66 60.18C95.42 57.47 96.39 54.04 96.39 54.04C102.49 53.47 108.53 52.34 114.43 50.68C114.43 50.68 115.90 55.91 117.11 60.18L133.17 60.18L128.42 45.63C130.94 44.51 133.40 43.28 135.80 41.96C136.03 41.84 136.12 41.57 136.02 41.34M53.88 39.75L59.35 20.33C59.35 20.32 59.35 20.32 59.35 20.33L64.18 37.50C64.19 37.51 64.18 37.51 64.18 37.51C62.34 38.09 57.83 39.15 53.88 39.75C53.88 39.75 53.88 39.75 53.88 39.75M100.41 39.75L105.88 20.32L110.72 37.51C108.88 38.09 104.36 39.15 100.41 39.75%22/%3E%3Cpath d=%22M4.20 29.70C3.54 29.15 3.13 28.55 2.98 27.89C2.82 27.24 2.74 26.51 2.74 25.72L2.74 22.39L2.74 19.14L1.36 19.14L0.00 19.14L0.00 16.23L1.38 16.23L2.74 16.23L2.74 14.41L2.74 12.62L2.74 12.27L5.95 12.27L5.95 12.81L5.95 14.55L5.95 16.23L7.88 16.23L9.76 16.23L9.76 19.14L7.85 19.14L5.95 19.14L5.95 20.75L5.95 22.33L5.95 23.47L5.95 24.59L5.95 24.64C5.95 25.24 5.99 25.74 6.05 26.14C6.12 26.54 6.29 26.88 6.56 27.17C6.84 27.46 7.26 27.61 7.85 27.61C8.41 27.61 9.02 27.45 9.66 27.14L9.76 27.09L9.76 29.97C9.43 30.16 9.04 30.29 8.60 30.39C8.16 30.48 7.70 30.52 7.20 30.52C5.85 30.52 4.85 30.25 4.20 29.70%22/%3E%3Cpath d=%22M13.91 29.61C12.81 29.01 11.96 28.15 11.35 27.05C10.73 25.95 10.42 24.67 10.42 23.23C10.42 21.82 10.72 20.55 11.32 19.43C11.92 18.31 12.74 17.43 13.80 16.79C14.85 16.15 16.04 15.83 17.37 15.83C18.53 15.83 19.62 16.09 20.62 16.61C21.63 17.14 22.44 17.95 23.08 19.05C23.71 20.16 24.02 21.53 24.02 23.18L24.02 24.07L13.69 24.07C13.77 24.82 13.99 25.46 14.36 25.99C14.72 26.52 15.18 26.92 15.73 27.20C16.28 27.47 16.89 27.61 17.57 27.61C18.35 27.61 19.05 27.40 19.66 26.99C20.28 26.57 20.73 25.98 21.03 25.22L24.10 26.41C23.60 27.64 22.78 28.64 21.63 29.39C20.49 30.15 19.14 30.52 17.60 30.52C16.23 30.52 15.01 30.22 13.91 29.61M20.14 19.95C19.82 19.49 19.42 19.17 18.93 18.97C18.44 18.77 17.91 18.67 17.35 18.67C16.72 18.67 16.16 18.79 15.68 19.04C15.20 19.29 14.80 19.65 14.49 20.11C14.19 20.58 13.98 21.10 13.86 21.68L20.71 21.68C20.64 20.98 20.45 20.41 20.14 19.95%22/%3E%3Cpath d=%22M26.11 16.23L29.27 16.23L29.27 16.65L29.27 17.58L29.27 18.49L29.37 18.49C29.75 17.70 30.29 17.05 30.98 16.56C31.67 16.07 32.46 15.83 33.36 15.83C33.84 15.83 34.33 15.92 34.76 16.09L34.14 19.64C33.83 19.56 33.31 19.51 33.05 19.51C32.08 19.51 31.31 19.74 30.75 20.24C30.20 20.75 29.82 21.34 29.62 22.06C29.42 22.78 29.32 23.52 29.32 24.42L29.32 24.52L29.32 30.10L26.11 30.10L26.11 16.23%22/%3E%3C/svg%3E';
+
+/* ===== Inhoud uit de oorspronkelijke stagepagina (ongewijzigd) ===== */
+const lesstarters = [
+  {tekst:"Stel je voor: het is maandag 8:30. Je staat voor het eerst bij je stagebedrijf. De deur gaat open en de receptioniste vraagt: 'Wie ben jij en wat kom je hier doen?'",vraag:"Wat zou jij nu zeggen? Denk 30 seconden na en vertel het aan je buurman of buurvrouw."},
+  {tekst:"Tom wil stage lopen bij een ICT-bedrijf. Hij googelt zijn eigen naam — en het eerste resultaat is een foto van hem op een feestje met een fles bier in zijn hand. Het tweede resultaat is een tweet met schuttingtaal. Tom snapt niet waarom hij steeds wordt afgewezen.",vraag:"Wat denk jij dat er misgaat bij Tom? En hoe zou jij het anders doen?"},
+  {tekst:"Een werkgever krijgt 40 cv's binnen voor één stageplek. Hij kijkt gemiddeld 30 seconden naar elk cv.",vraag:"Wat moet er in die 30 seconden bij jou opvallen? Bespreek met je buurman of buurvrouw wat jij zou onthouden na 30 seconden."},
+  {tekst:"Yusuf mailt een bedrijf over een stageplek. Afzender: xX_yusuf_gamer_Xx@hotmail.com. Onderwerp: (leeg). Tekst: 'hoi hebben jullie stage?? cv zit erbij groetjes'. De bijlage heet document1.docx.",vraag:"Wat gaat er allemaal mis? Hoe had Yusuf het beter kunnen doen? Schrijf samen een betere mail."},
+  {tekst:"Fatima is op sollicitatiegesprek. De interviewer vraagt: 'Wat is jouw grootste zwakte?' Fatima antwoordt: 'Ik heb eigenlijk geen zwaktes. Ik ben gewoon overal goed in.'",vraag:"Wat denk je dat de interviewer nu denkt? Hoe zou jij deze vraag beantwoorden zonder jezelf af te branden maar ook zonder te overdrijven?"},
+  {tekst:"Je eerste stagedag. Je collega vraagt je om even snel zijn wachtwoord in te typen in een systeem omdat hij z'n handen vol heeft. 'Kom op, het is gewoon voor het werk!'",vraag:"Wat doe je? En hoe leg je het uit als hij het raar vindt dat je nee zegt?"},
+  {tekst:"Rania heeft haar stage-dossier ingeleverd. De BPV-coördinator laat weten: 'Gefeliciteerd, je begint maandag!' Rania: 'Wacht... al?!'",vraag:"Wat voor gevoel geeft het als je weet dat je er klaar voor bent? En wat zou je nóg willen weten voordat je begint?"}
+];
+
+const weken = [
+{
+  titel:"Week 1 — Wie ben ik als ICT'er?",
+  intro:"Voordat je op zoek gaat naar een stageplek, is het belangrijk om te weten wie jij bent als ICT'er. Wat kun je al? Wat wil je leren? En wat voor werk past bij jou? In deze les ontdek je je eigen profiel en richt je je stage-dossier in.",
+  tags:["theorie","praktijk","product"],
+  secties:[
+    {type:"dossieruitleg"},
+    {type:"theorie",titel:"Wat voor ICT'er ben jij?",icoon:"🖥️",bg:"#B2C6D3",
+     uitleg:"Medewerker ICT niveau 2 is een brede opleiding. De ene student vindt het geweldig om computers te slopen en weer in elkaar te zetten, de ander helpt liever gebruikers via een helpdesk. Geen van beide is beter — ze passen bij verschillende stageplekken.",
+     items:[
+       {type:"tekst",label:"Mijn ICT-profiel",vraag:"Welk type ICT-werk trekt jou het meest aan? Kies uit: hardware/reparatie, helpdeskondersteuning, netwerk/bekabeling, werken bij een gemeente of overheid, werken bij een klein bedrijf. Schrijf op waarom dit bij jou past.",ph:"Ik vind het leukst om... omdat..."},
+       {type:"checklist",label:"Vaardigheden die ik al heb",items:["Ik kan een computer uitbreiden of repareren","Ik weet hoe een netwerk werkt","Ik kan Windows installeren en instellen","Ik kan gebruikers helpen met computerproblemen","Ik weet wat een ticketsysteem is","Ik kan veilig omgaan met wachtwoorden en accounts"]}
+     ]
+    },
+    {type:"theorie",titel:"Sterke en minder sterke punten",icoon:"⚖️",bg:"#FFE398",
+     uitleg:"Eerlijk zijn over jezelf is een kracht, geen zwakte. Een werkgever waardeert een stagiair die weet wat hij of zij nog moet leren.",
+     items:[
+       {type:"tekst",label:"Mijn sterke punten",vraag:"Noem 3 dingen die jij goed kunt, ook buiten school. Denk aan: snel leren, goed luisteren, problemen oplossen, plannen, geduld hebben met anderen.",ph:"Ik ben goed in..."},
+       {type:"tekst",label:"Wat wil ik leren tijdens mijn stage?",vraag:"Noem 2 dingen die je tijdens je stage wilt leren of verbeteren. Wees zo concreet mogelijk.",ph:"Tijdens mijn stage wil ik leren hoe..."}
+     ]
+    },
+    {type:"praktijk",titel:"Jouw intro voor de eerste werkdag",icoon:"🎤",bg:"#A6EBC7",
+     uitleg:"Op je eerste werkdag vraagt je begeleider: 'Vertel eens iets over jezelf.' Met een goede intro van één minuut maak je meteen een sterke eerste indruk. Je schrijft hem nu en gebruikt hem later in je brief en je sollicitatiegesprek.",
+     stappen:["Schrijf je intro uit: naam, opleiding, wat je al kunt en wat je wil leren.","Lees hem hardop voor aan jezelf en kijk of hij binnen 1 minuut past.","Controleer je intro met de checklist hieronder en verbeter hem."],
+     items:[
+       {type:"tekst",label:"Mijn intro-tekst",vraag:"Schrijf je introductie uit (maximaal 1 minuut voorlezen).",ph:"Hallo, mijn naam is... Ik doe de opleiding Medewerker ICT op Ter AA Helmond..."},
+       {type:"checklist",label:"Check je intro",items:["Mijn naam en opleiding staan erin","Ik noem iets wat ik al goed kan","Ik noem wat ik wil leren tijdens mijn stage","Hij is in 1 minuut voor te lezen","Hij klinkt als mij, niet als een tekst van internet"]}
+     ]
+    }
+  ],
+  dossier:"Zelfreflectie + 'dit wil ik in mijn stage'-statement + intro-tekst",
+  docentnoot:"Besteed de eerste 30 minuten aan een klassikale intro over de BPV en het stage-dossier. Wijs studenten op de digitale opslaglocatie (Teams/OneDrive) en leg uit hoe de kopieerknop werkt. Laat studenten daarna zelfstandig of in tweetallen de opdrachten maken."
+},
+{
+  titel:"Week 2 — De ICT-arbeidsmarkt in beeld",
+  intro:"Waar kun je als Medewerker ICT niveau 2 stage lopen? Er zijn meer mogelijkheden dan je denkt. In deze les breng je de arbeidsmarkt in kaart en stel je een longlist samen van plekken waar jij zou willen werken.",
+  tags:["theorie","praktijk","product"],
+  secties:[
+    {type:"theorie",titel:"Wat voor bedrijven passen bij jou?",icoon:"🏢",bg:"#A6EBC7",
+     uitleg:"Als Medewerker ICT niveau 2 kun je stage lopen bij heel verschillende organisaties: een lokaal reparatiebedrijf, een gemeente, een ziekenhuis, een school of een groot IT-bedrijf. Elke omgeving vraagt andere vaardigheden.",
+     items:[
+       {type:"checklist",label:"Soorten stagebedrijven — welke spreken jou aan?",items:["Lokaal computer-/reparatiebedrijf","Gemeente of overheidsinstelling","School of onderwijsinstelling","Ziekenhuis of zorginstelling","ICT-dienstverlener / managed service provider","Groot bedrijf met interne IT-afdeling","Webshop of e-commercebedrijf","Installatiebedrijf (netwerk, bekabeling)"]},
+       {type:"tekst",label:"Mijn ideale stageomgeving",vraag:"Beschrijf in 3-5 zinnen wat jouw ideale stageplek is. Denk aan: type bedrijf, grootte, sfeer, soort werkzaamheden.",ph:"Mijn ideale stageplek is een bedrijf dat..."}
+     ]
+    },
+    {type:"theorie",titel:"Erkende leerbedrijven zoeken",icoon:"🔍",bg:"#B2C6D3",
+     uitleg:"Niet elk bedrijf mag een MBO-stagiair begeleiden. Erkende leerbedrijven staan geregistreerd bij SBB (Samenwerkingsorganisatie Beroepsonderwijs Bedrijfsleven). Zoek via: https://www.s-bb.nl",
+     items:[
+       {type:"tekst",label:"Mijn longlist (minimaal 5 bedrijven)",vraag:"Zoek op https://www.s-bb.nl minimaal 5 erkende leerbedrijven in jouw regio. Noteer per bedrijf: naam, plaats, type bedrijf, en waarom dit bij jou past.",ph:"1. Naam bedrijf — Helmond — Reparatiebedrijf — Past bij mij omdat ik graag hardware fix\n2. ...\n3. ...\n4. ...\n5. ..."},
+       {type:"tekst",label:"Mijn netwerk",vraag:"Ken jij iemand (familie, buur, vriend) die werkt in de ICT of bij een bedrijf dat computers gebruikt? Schrijf namen op — dit zijn potentiële contacten!",ph:"Mijn oom werkt bij... en zou me misschien kunnen helpen met..."}
+     ]
+    },
+    {type:"praktijk",titel:"Bedrijvenonderzoek: jouw top 3",icoon:"🕵️",bg:"#FFE398",
+     uitleg:"Een lijst met namen is nog geen keuze. Zoek uit wat de bedrijven van je longlist echt doen, zodat je straks weet waar je wil solliciteren en wat je in je brief kunt schrijven.",
+     stappen:["Kies de 3 bedrijven van je longlist die jou het meest aanspreken.","Bekijk per bedrijf de website (en eventueel LinkedIn): wat doet het bedrijf, voor wie werken ze?","Bedenk per bedrijf wat jij daar als stagiair zou kunnen doen.","Zet je top 3 op volgorde en schrijf op waarom nummer 1 bovenaan staat."],
+     items:[{type:"tekst",label:"Mijn top 3 stagebedrijven",vraag:"Schrijf per bedrijf: naam, wat het bedrijf doet, wat jij er zou kunnen doen en een e-mailadres of contactpersoon (als je die kunt vinden).",ph:"1. [Bedrijf] — doet... — ik zou daar... — contact: ...\n2. ...\n3. ...\n\nNummer 1 staat bovenaan omdat..."}]
+    }
+  ],
+  dossier:"Longlist van minimaal 5 mogelijke stagebedrijven met motivatie + jouw top 3",
+  docentnoot:"Nodig de stagecoördinator kort uit om te vertellen over bedrijven waarmee de school al contact heeft. Dit geeft studenten een voorsprong. Zorg dat de SBB-website bereikbaar is op de computers in de klas."
+},
+{
+  titel:"Week 3 — Jezelf presenteren als ICT'er",
+  intro:"Een werkgever googelt jou voordat hij je uitnodigt voor een gesprek. Wat ziet hij? In deze les maak je een compleet cv, controleer je je online aanwezigheid en maak je een LinkedIn-profiel aan. Aan het einde heb je een cv als PDF klaar: dat stuur je in level 4 samen met je brief naar Paul ICT BV.",
+  tags:["theorie","praktijk","product"],
+  secties:[
+    {type:"cv"},
+    {type:"theorie",titel:"LinkedIn en je digitale voetafdruk",icoon:"💼",bg:"#B2C6D3",
+     uitleg:"LinkedIn is het professionele netwerk voor de ICT-arbeidsmarkt. Werkgevers kijken ook naar Instagram, TikTok en andere sociale media — zorg dat wat ze vinden klopt met wie je wil zijn als professional.",
+     items:[
+       {type:"checklist",label:"LinkedIn-profiel checklist",items:["Professionele profielfoto (geen selfie met pet of zonnebril)","Duidelijke headline: 'MBO-student Medewerker ICT | op zoek naar stage'","Samenvatting: wie ben ik, wat doe ik, wat zoek ik?","Opleiding ingevuld","Vaardigheden toegevoegd (Windows, hardware, etc.)","Verbonden met klasgenoten en docenten"]},
+       {type:"tekst",label:"Mijn LinkedIn-samenvatting (concept)",vraag:"Schrijf een korte samenvatting voor je LinkedIn-profiel (maximaal 5 zinnen). Vertel wie je bent, wat je studeert en wat je zoekt.",ph:"Ik ben een enthousiaste ICT-student op Ter AA Helmond..."},
+       {type:"checklist",label:"Digitale voetafdruk — controleer dit",items:["Ik heb mezelf gegoogeld en ben tevreden met wat ik zie","Mijn Instagram/TikTok is privé of bevat niets wat werkgevers afschrikt","Geen openbare berichten met schuttingtaal of problemen","Mijn profielfoto op sociale media ziet er netjes uit"]}
+     ]
+    },
+    {type:"praktijk",titel:"Maak je cv af",icoon:"📄",bg:"#FFE398",
+     uitleg:"Je hebt de onderdelen van je cv ingevuld. Nu maak je er een net document van. Dit cv stuur je in level 4 naar <b>Paul ICT BV</b>, samen met je sollicitatiebrief.",
+     stappen:["Kopieer je cv-gegevens (knop bij 'Bouw je cv') en maak er in Word, Canva of met een AI-tool een net cv van.","Lees alles nog één keer na op spelfouten.","Sla je cv op als PDF met een duidelijke naam, bijvoorbeeld: CV Sanne de Vries.pdf","Doe de 30-secondentest: kijk 30 seconden naar je cv. Zie je meteen wie je bent en wat je kunt?"],
+     items:[
+       {type:"checklist",label:"Cv-check",items:["Mijn contactgegevens kloppen (e-mail, telefoon, woonplaats)","Mijn e-mailadres is netjes (geen bijnaam of gamertag)","Er staan geen spelfouten in","Mijn cv past op één A4","Opleiding en ICT-vaardigheden zijn goed te vinden","Opgeslagen als PDF met een duidelijke bestandsnaam"]}
+     ]
+    }
+  ],
+  dossier:"Compleet cv als PDF + LinkedIn-profiel aangemaakt",
+  docentnoot:"Laat studenten hun cv definitief maken in Word of een cv-tool (Canva, CVmaker.nl). Wijs op het gevaar van te opvallend design — een simpel, leesbaar cv wordt beter gelezen door ATS-systemen. Het cv-blok geeft alle basisinformatie; daarna kunnen ze dit in een AI-tool plakken voor nette opmaak. Het cv als PDF hebben ze in les 4 nodig voor de sollicitatie bij Paul ICT BV."
+},
+{
+  titel:"Week 4 — Solliciteren bij Paul ICT BV",
+  intro:"Je cv is klaar. Nu ga je solliciteren. <b>Paul ICT BV</b> zoekt een stagiair Medewerker ICT. Je docent werkt in deze casus bij Paul ICT BV. In deze les schrijf je een sollicitatiebrief en een sollicitatiemail en stuur je alles naar Paul ICT BV.",
+  tags:["theorie","praktijk","product"],
+  secties:[
+    {type:"theorie",titel:"Sollicitatiebrief aan Paul ICT BV",icoon:"📨",bg:"#A6EBC7",
+     uitleg:"Bij je cv hoort een sollicitatiebrief. In de brief vertel je waarom jij bij <b>Paul ICT BV</b> stage wil lopen en waarom het bedrijf jou moet uitnodigen. Houd hem kort: maximaal één A4. Gebruik gerust stukjes uit je intro-tekst (level 1) en je top 3 (level 2).",
+     items:[
+       {type:"tekst",label:"Mijn sollicitatiebrief",vraag:"Schrijf je sollicitatiebrief aan Paul ICT BV.\nZet erin:\n– Je gegevens, de datum en het onderwerp\n– Aanhef\n– Wie je bent en welke opleiding je doet\n– Waarom je bij Paul ICT BV stage wil lopen\n– Wat jij het bedrijf te bieden hebt\n– Afsluiting: je vraagt om een gesprek\n– Groet en je naam",ph:"[Jouw naam, adres, e-mail, telefoon]\n[Plaats, datum]\n\nPaul ICT BV\nT.a.v. [naam van je docent]\n\nOnderwerp: Sollicitatie stageplaats Medewerker ICT\n\nGeachte heer/mevrouw [naam],\n\nMijn naam is ... en ik volg de opleiding Medewerker ICT (niveau 2) op Ter AA Helmond. Ik zoek een stageplaats en ik zou graag bij Paul ICT BV aan de slag gaan, omdat...\n\nIk ben goed in... Op school heb ik geleerd...\n\nGraag vertel ik u in een gesprek meer over mezelf.\n\nMet vriendelijke groet,\n[naam]"}
+     ]
+    },
+    {type:"theorie",titel:"De sollicitatiemail",icoon:"✉️",bg:"#B2C6D3",
+     uitleg:"Je cv en brief stuur je als bijlage mee met een korte e-mail. De mail is je eerste indruk: kort, duidelijk en foutloos. De brief zelf zet je niet in de mail, die zit in de bijlage.",
+     items:[
+       {type:"tekst",label:"Mijn sollicitatiemail aan Paul ICT BV",vraag:"Schrijf de e-mail waarmee je je cv en brief naar Paul ICT BV stuurt.\nZet erin:\n– Onderwerp: Sollicitatie stageplaats Medewerker ICT – [jouw naam]\n– Aanhef\n– In 2-3 zinnen: wie je bent en waarvoor je mailt\n– Dat je cv en brief in de bijlage zitten\n– Groet, je naam en je telefoonnummer",ph:"Onderwerp: Sollicitatie stageplaats Medewerker ICT – [naam]\n\nGeachte heer/mevrouw [naam],\n\nMijn naam is ... en ik volg de opleiding Medewerker ICT (niveau 2) op Ter AA Helmond. Graag solliciteer ik naar een stageplaats bij Paul ICT BV.\n\nIn de bijlage vindt u mijn cv en mijn sollicitatiebrief. Ik hoor graag of ik op gesprek mag komen.\n\nMet vriendelijke groet,\n[naam]\n[telefoonnummer]"}
+     ]
+    },
+    {type:"praktijk",titel:"Versturen naar Paul ICT BV",icoon:"🏢",bg:"#FFE398",
+     uitleg:"Nu wordt het echt: je stuurt je sollicitatie naar Paul ICT BV. Je docent leest je cv en brief zoals een echte werkgever en laat weten of je wordt uitgenodigd voor het sollicitatiegesprek in level 5.",
+     stappen:["Sla je sollicitatiebrief op als PDF, bijvoorbeeld: Sollicitatiebrief Sanne de Vries.pdf","Maak een nieuwe e-mail aan je docent (Paul ICT BV) en plak je sollicitatiemail erin.","Voeg je cv en je brief toe als bijlage.","Controleer alles nog één keer en klik op Versturen.","Lees de reactie van Paul ICT BV en schrijf hieronder op wat je gaat aanpassen."],
+     items:[
+       {type:"checklist",label:"Klaar om te versturen?",items:["Mijn brief is opgeslagen als PDF","Mijn cv (PDF) zit als bijlage bij de mail","Mijn brief (PDF) zit als bijlage bij de mail","Mijn mail heeft een duidelijk onderwerp, een aanhef en een afsluiting","Ik heb de mail verstuurd naar mijn docent (Paul ICT BV)"]},
+       {type:"tekst",label:"Reactie van Paul ICT BV",vraag:"Welke reactie kreeg je van Paul ICT BV (je docent) op je cv, brief en mail? Wat ga je aanpassen?",ph:"Over mijn cv hoorde ik... Over mijn brief... Over mijn mail... Ik ga aanpassen..."}
+     ]
+    }
+  ],
+  dossier:"Sollicitatiebrief + sollicitatiemail, verstuurd naar Paul ICT BV",
+  docentnoot:"Jij bent in deze casus werkgever bij Paul ICT BV. Spreek vooraf af naar welk e-mailadres studenten hun sollicitatie sturen. Lees cv, brief en mail als echte werkgever, geef een korte reactie en nodig de student uit voor het sollicitatiegesprek in les 5."
+},
+{
+  titel:"Week 5 — Het sollicitatiegesprek",
+  intro:"Paul ICT BV heeft je cv en brief gelezen en nodigt je uit voor een gesprek — gefeliciteerd! Nu moet je je goed voorbereiden. In deze les leer je wat een ICT-bedrijf wil weten en hoe je lastige vragen aanpakt. Daarna voer je het sollicitatiegesprek met Paul ICT BV: je docent is de werkgever.",
+  tags:["theorie","praktijk","product"],
+  secties:[
+    {type:"theorie",titel:"Wat wil een ICT-bedrijf weten?",icoon:"❓",bg:"#A6EBC7",
+     uitleg:"Een werkgever wil weten of jij bij het bedrijf past, of je gemotiveerd bent en of je betrouwbaar bent. Ze stellen vaak dezelfde vragen — die kun je voorbereiden. Bereid je antwoorden voor op je gesprek bij <b>Paul ICT BV</b>: kijk nog eens naar je cv en je brief.",
+     items:[
+       {type:"tekst",label:"Mijn voorbereide antwoorden",vraag:"Bereid antwoorden voor op deze vragen:\n1. 'Vertel eens iets over jezelf?'\n2. 'Waarom wil je stage lopen bij ons bedrijf?'\n3. 'Wat zijn jouw zwakke punten?'\n4. 'Waar zie jij jezelf over 5 jaar?'\n5. 'Heb jij nog vragen voor ons?'",ph:"1. Ik ben [naam], ik doe Medewerker ICT op Ter AA Helmond...\n2. Ik heb gekozen voor uw bedrijf omdat...\n3. Ik ben soms perfectionistisch, maar ik leer om...\n4. Over 5 jaar wil ik...\n5. Ja, ik heb een vraag over..."},
+       {type:"tekst",label:"Mijn vragen voor het bedrijf",vraag:"Bedenk minimaal 3 goede vragen die jij stelt aan het bedrijf. Dit laat zien dat je geïnteresseerd bent en nagedacht hebt.",ph:"1. Wat zijn de meest voorkomende werkzaamheden voor een stagiair?\n2. Hoe wordt de begeleiding geregeld?\n3. ..."}
+     ]
+    },
+    {type:"praktijk",titel:"Sollicitatiegesprek bij Paul ICT BV",icoon:"🏢",bg:"#FFE398",
+     uitleg:"Je hebt in level 4 je cv en sollicitatiebrief naar <b>Paul ICT BV</b> gestuurd en je bent uitgenodigd. Je docent werkt in deze casus bij Paul ICT BV en voert het sollicitatiegesprek met jou, net als een echte werkgever. Na het gesprek loop je samen het feedbackformulier door.",
+     stappen:["Lees je cv en je brief nog eens door: de werkgever stelt daar vragen over.","Neem je voorbereide antwoorden en je eigen vragen mee (missie hierboven).","Voer het gesprek: professionele houding, oogcontact, laat de werkgever uitpraten en stel zelf ook vragen.","Loop na het gesprek samen met je docent het feedbackformulier door en schrijf je reflectie."],
+     items:[
+       {type:"checklist",label:"Feedback van Paul ICT BV op je gesprek",items:["Houding en presentatie: zat de kandidaat rechtop en zag hij/zij er verzorgd uit?","Introductie: was de voorstelronde duidelijk en zelfverzekerd?","Motivatie: kon de kandidaat goed uitleggen waarom dit bedrijf?","Technische kennis: liet de kandidaat ICT-kennis zien?","Omgaan met lastige vragen: bleef de kandidaat kalm?","Eigen vragen: stelde de kandidaat goede vragen aan het bedrijf?","Afsluiting: sloot de kandidaat het gesprek netjes af?"]},
+       {type:"tekst",label:"Mijn reflectie na het gesprek",vraag:"Wat ging goed in jouw sollicitatiegesprek? Wat wil je verbeteren voor het echte gesprek?",ph:"Ik was trots op... Ik wil nog werken aan..."}
+     ]
+    }
+  ],
+  dossier:"Voorbereide antwoorden + vragenlijst voor het bedrijf + feedbackverslag",
+  docentnoot:"Jij bent werkgever bij Paul ICT BV en voert met elke student het sollicitatiegesprek (± 10 min), op basis van het cv en de brief die ze in les 4 hebben gestuurd. Loop na afloop samen het feedbackformulier door. Laat de andere studenten in de tussentijd hun antwoorden voorbereiden of de minigame spelen."
+},
+{
+  titel:"Week 6 — Klaar voor de start",
+  intro:"Je hebt geoefend bij Paul ICT BV: cv, brief, mail en gesprek. Nu wordt het echt. In deze les spreek je met de BPV-coördinator over jouw echte stagebedrijf. Daarna pas je je cv, brief en mail aan voor dat bedrijf.",
+  tags:["theorie","praktijk","product"],
+  secties:[
+    {type:"theorie",titel:"Rechten en plichten als stagiair",icoon:"📋",bg:"#A6EBC7",
+     uitleg:"Voordat je begint aan je stage, is het belangrijk dat je weet wat er van jou verwacht wordt — en wat jij mag verwachten van het bedrijf.",
+     items:[
+       {type:"checklist",label:"Dit staat in jouw stageovereenkomst",items:["Naam van het bedrijf en jouw begeleider","Startdatum en einddatum van de stage","Aantal uren per week","Welke werkzaamheden je gaat doen","Hoe jij beoordeeld wordt","Of je een stagevergoeding krijgt","Hoe je klachten kunt melden"]},
+       {type:"tekst",label:"Mijn vragen over de stageovereenkomst",vraag:"Heb je vragen over wat er in een stageovereenkomst staat? Schrijf ze hier op zodat je ze kunt stellen aan de BPV-coördinator.",ph:"Ik wil weten wat er gebeurt als ik ziek ben tijdens mijn stage...\nIk vraag me af of ik recht heb op..."}
+     ]
+    },
+    {type:"theorie",titel:"ICT-specifiek: gedrag op de werkvloer",icoon:"🔐",bg:"#B2C6D3",
+     uitleg:"Als ICT'er krijg je toegang tot systemen, wachtwoorden en vertrouwelijke informatie. Dat is een grote verantwoordelijkheid. Hier zijn de belangrijkste regels.",
+     items:[
+       {type:"checklist",label:"Gouden regels voor ICT-stagiairs",items:["Ik deel nooit wachtwoorden, ook niet met collega's","Ik open geen verdachte e-mails of links op bedrijfsapparatuur","Ik gebruik bedrijfsapparatuur alleen voor werk","Ik vertel niets over bedrijfsinformatie buiten het werk","Ik maak geen foto's van schermen of vertrouwelijke documenten","Ik vraag toestemming als ik iets wil installeren op een systeem"]}
+     ]
+    },
+    {type:"praktijk",titel:"Gesprek met de BPV-coördinator",icoon:"🤝",bg:"#FFE398",
+     uitleg:"De BPV-coördinator weet welke stageplekken er zijn en met welke bedrijven de school al samenwerkt. In dit gesprek bespreek je bij welk bedrijf jij gaat solliciteren.",
+     stappen:["Neem je longlist en je top 3 (level 2) mee.","Neem ook de feedback van Paul ICT BV mee (level 4 en 5): waar ben je al goed in, wat moet beter?","Schrijf vooraf 2-3 vragen op.","Noteer na het gesprek wat jullie hebben afgesproken."],
+     items:[
+       {type:"tekst",label:"Mijn vragen voor de BPV-coördinator",vraag:"Schrijf je vragen op voordat je het gesprek hebt.",ph:"1. Zijn er al bedrijven in Helmond die een ICT-stagiair zoeken?\n2. Wat moet ik doen als een bedrijf niet erkend is?\n3. ..."},
+       {type:"tekst",label:"Gespreksverslag — afspraken en vervolgstap",vraag:"Noteer wat je hebt afgesproken met de BPV-coördinator. Bij welk bedrijf ga je solliciteren? Wat is jouw volgende stap?",ph:"We hebben besproken dat... Ik ga solliciteren bij... De coördinator adviseerde mij om..."}
+     ]
+    },
+    {type:"praktijk",titel:"Aanpassen voor je echte stagebedrijf",icoon:"🎯",bg:"#A6EBC7",
+     uitleg:"Je cv, brief en mail voor Paul ICT BV zijn de basis. Nu maak je ze geschikt voor het echte stagebedrijf dat je met de BPV-coördinator hebt besproken. Gebruik ook de feedback van Paul ICT BV.",
+     stappen:["Verwerk de feedback van Paul ICT BV in je cv.","Pas je brief aan: bedrijfsnaam, contactpersoon, adres en waarom je juist bij dít bedrijf stage wil lopen.","Pas je sollicitatiemail aan voor dit bedrijf.","Laat je docent of de BPV-coördinator alles controleren.","Verstuur je sollicitatie naar het echte stagebedrijf."],
+     items:[
+       {type:"tekst",label:"Wat pas ik aan voor mijn stagebedrijf?",vraag:"Bij welk bedrijf solliciteer je? Wat heb je aangepast in je cv, brief en mail ten opzichte van de versie voor Paul ICT BV, en waarom?",ph:"Ik solliciteer bij... In mijn cv heb ik... In mijn brief schrijf ik nu dat ik bij dit bedrijf wil omdat... In mijn mail..."},
+       {type:"checklist",label:"Klaar om echt te versturen?",items:["De feedback van Paul ICT BV zit erin verwerkt","De naam van het bedrijf en de contactpersoon kloppen overal","Er staat nergens meer 'Paul ICT BV'","Mijn motivatie past bij dit bedrijf","Mijn docent of de BPV-coördinator heeft het gecontroleerd","Ik heb mijn sollicitatie verstuurd"]}
+     ]
+    }
+  ],
+  dossier:"Gespreksverslag BPV-coördinator + cv, brief en mail aangepast voor je echte stagebedrijf",
+  docentnoot:"Plan het gesprek met de BPV-coördinator in het eerste uur. Laat studenten daarna hun cv, brief en mail aanpassen voor het besproken stagebedrijf en controleer dit voordat ze versturen. Vanaf nu zijn studenten officieel bezig met solliciteren — benoem dit als een mijlpaal!"
+},
+{
+  titel:"Week 7 — Afsluiting & overdracht",
+  intro:"Dit is de laatste les van de voorbereiding. Je rondt je stage-dossier af, maakt je klaar voor je eerste werkdag en kijkt terug op alles wat je geleerd hebt. Daarna ga je het echt doen!",
+  tags:["theorie","praktijk","product"],
+  secties:[
+    {type:"theorie",titel:"Do's en don'ts op de ICT-werkvloer",icoon:"✅",bg:"#A6EBC7",
+     uitleg:"Ervaringen van oud-stagiairs leren ons: het zijn vaak kleine dingen die het verschil maken tussen een goede en een moeizame stage.",
+     items:[
+       {type:"tekst",label:"Mijn do's en don'ts",vraag:"Schrijf minimaal 3 do's en 3 don'ts op voor een ICT-stagiair op de werkvloer. Bespreek dit daarna klassikaal.",ph:"DO's:\n1. Kom op tijd, zeg het van tevoren als je later bent\n2. Vraag om hulp als je iets niet begrijpt\n3. ...\n\nDON'Ts:\n1. Gebruik je telefoon niet voor privézaken tijdens werktijd\n2. ...\n3. ..."}
+     ]
+    },
+    {type:"theorie",titel:"Mijn stage-dossier — compleetheid check",icoon:"📁",bg:"#B2C6D3",
+     uitleg:"Jouw stage-dossier bevat alle producten die je de afgelopen 7 weken hebt gemaakt. Controleer of alles erin zit voordat je het inlevert.",
+     items:[
+       {type:"checklist",label:"Stage-dossier checklist",items:["Week 1: Zelfreflectie + intro-tekst","Week 2: Longlist van minimaal 5 stagebedrijven + top 3","Week 3: Cv als PDF","Week 3: LinkedIn-profiel aangemaakt/bijgewerkt","Week 4: Sollicitatiebrief en -mail aan Paul ICT BV","Week 5: Voorbereide antwoorden + eigen vragen","Week 5: Feedbackverslag sollicitatiegesprek Paul ICT BV","Week 6: Gespreksverslag BPV-coördinator","Week 6: Cv, brief en mail aangepast voor je echte stagebedrijf"]}
+     ]
+    },
+    {type:"praktijk",titel:"Klaar voor je eerste werkdag",icoon:"🚀",bg:"#FFE398",
+     uitleg:"Je eerste werkdag komt eraan. Met een goede voorbereiding begin je rustig en zelfverzekerd. Zoek alles uit en schrijf daarna je eindreflectie.",
+     stappen:["Zoek op hoe je bij je stagebedrijf komt en hoe lang je erover doet.","Schrijf op hoe laat je begint, wie je begeleider is en wat je meeneemt.","Lees je intro-tekst uit level 1 nog eens en pas hem aan voor dit bedrijf.","Schrijf je eindreflectie."],
+     items:[
+       {type:"tekst",label:"Mijn eindreflectie",vraag:"Kijk terug op de afgelopen 7 weken. Wat heb je geleerd? Wat vond je het meest waardevol? Wat vind je nog spannend aan de stage die gaat komen?",ph:"De afgelopen 7 weken heb ik geleerd dat...\nHet meest waardevolle was...\nIk kijk uit naar... maar ik ben ook een beetje nerveus over..."},
+       {type:"checklist",label:"Mijn eerste werkdag",items:["Ik weet hoe ik bij het bedrijf kom en hoe lang ik onderweg ben","Ik weet hoe laat ik moet beginnen","Ik weet wie mijn begeleider is","Ik weet wat ik mee moet nemen","Mijn intro-tekst is aangepast voor dit bedrijf"]}
+     ]
+    }
+  ],
+  dossier:"Compleet stage-dossier inleveren — alle producten van week 1 t/m 7",
+  docentnoot:"Sluit de les feestelijk af. Benoem wat studenten goed hebben gedaan. Geef duidelijkheid over de solliciteerperiode: tot wanneer, wat als het niet lukt, wie ze kunnen bereiken. Succes!"
+}
+];
+
+
+const cvVelden = [
+  {id:"cv_naam",label:"Naam en contactgegevens",ph:"Voornaam Achternaam\nE-mailadres\nTelefoonnummer\nWoonplaats\nLinkedIn-URL"},
+  {id:"cv_profiel",label:"Persoonlijk profiel (2-3 zinnen)",ph:"Ik ben een enthousiaste ICT-student die gespecialiseerd is in... Ik ben op zoek naar een stage waarbij ik..."},
+  {id:"cv_opleiding",label:"Opleiding",ph:"Medewerker ICT (niveau 2) — Ter AA Helmond, Helmond\n2e leerjaar, 2024-2025\n\nVMBO — [naam school], [plaats]\nAfgerond: [jaar]"},
+  {id:"cv_vaardigheden",label:"ICT-vaardigheden",ph:"Besturingssystemen: Windows 10/11, basiskennis Linux\nHardware: RAM, SSD, GPU installeren\nNetwerk: UTP-kabels, basiskennis TCP/IP\nSoftware: MS Office, ticketsystemen\nTalen: Nederlands (moedertaal), Engels (basis)"},
+  {id:"cv_ervaring",label:"Werkervaring & vrijwilligerswerk",ph:"Bijbaantje bij [bedrijf], [periode] — [omschrijving]\nVrijwilligerswerk bij [organisatie]\n\n(Nog geen ervaring? Schrijf: 'Geen werkervaring — focus op stage')"},
+  {id:"cv_extra",label:"Overige info (hobby's, rijbewijs, certificaten)",ph:"Hobby's: gaming, elektronica, hardware knutselen\nRijbewijs: nee / in opleiding / ja (B)\nCertificaten: [bijv. MTA, CompTIA IT Fundamentals]"}
+];
+
+
+/* ===================================================================
+   Quest: Stageplek – spelkern
+   Opslag: dezelfde sleutels als de oude stagepagina (w{week}_s{sectie}_i{item},
+   checklist ..._{n}, cv_*), zodat ingevulde antwoorden blijven staan.
+   Nieuw: quest_speler, quest_games, quest_gezien, quest_instellingen, quest_rol_*.
+   =================================================================== */
+function ls(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } }
+function lsZet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+function lsJson(k,d){ try { var v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; } catch(e){ return d; } }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+/* Migratie dec 2026: rollenspellen -> praktijkopdrachten, telefoondeel eruit, brief van level 3 naar level 4.
+   Antwoorden die niet meer bij een opdracht horen worden bewaard onder 'oud_' (niet gewist). Draait één keer. */
+(function(){
+  try {
+    if(localStorage.getItem('sq_migratie_v2')) return;
+    function bewaarOud(k){ var v=localStorage.getItem(k); if(v!==null){ localStorage.setItem('oud_'+k, v); localStorage.removeItem(k); } }
+    var mail=localStorage.getItem('w3_s0_i0'), brief=localStorage.getItem('w2_s3_i0'), reactie=localStorage.getItem('w2_s2_i1');
+    ['w3_s0_i0','w3_s1_i0','w3_s2_i0','w2_s3_i0','w2_s2_i1','w1_s2_i0',
+     'quest_rol_w0_s3','quest_rol_w1_s2','quest_rol_w2_s2','quest_rol_w3_s2','quest_rol_w5_s3','quest_rol_w6_s2'].forEach(bewaarOud);
+    for(var i=0;i<12;i++){ bewaarOud('w2_s2_i0_'+i); bewaarOud('w6_s1_i0_'+i); }
+    if(brief) localStorage.setItem('w3_s0_i0', brief);
+    if(mail) localStorage.setItem('w3_s1_i0', mail);
+    if(reactie) localStorage.setItem('w3_s2_i1', reactie);
+    localStorage.setItem('sq_migratie_v2','1');
+  } catch(e){}
+})();
+var rustig = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+var EERSTE_KEER = lsJson('quest_speler', null) === null;
+var S = lsJson('quest_speler', null) || {naam:'', klasse:'', av:{huid:1,haar:0,haarkleur:1,shirt:0,bril:false,baard:false,oorbel:false}, quiz:null};
+var G = lsJson('quest_games', {});
+var INST = lsJson('quest_instellingen', {geenTijd:false});
+function bewaarS(){ lsZet('quest_speler', JSON.stringify(S)); }
+function bewaarG(){ lsZet('quest_games', JSON.stringify(G)); }
+function bewaarInst(){ lsZet('quest_instellingen', JSON.stringify(INST)); }
+
+var KLEUR = ['#D2652A','#5A4494','#3D6B52','#53666B','#9447F0','#6698AD','#1E2426'];
+var LEVELNAAM = ['Wie ben ik?','Arbeidsmarkt','Jezelf presenteren','Solliciteren','Sollicitatiegesprek','Klaar voor de start','Eindlevel'];
+var LEVELICOON = ['🧭','🏢','📄','✉️','🎯','🔐','🏁'];
+var MIN_TEKST = 40, MIN_CV = 15;
+var XP_TEKST = 20, XP_CV = 10, XP_CHECK = 3, XP_ROL = 15;
+var LEVELS = [0,100,220,360,520,700,900,1120,1360,1620];
+var TITELS = ['Starter','Rookie','Leerling','Junior','Junior+','Medior','Specialist','Expert','Pro','Legende'];
+
+/* ---------- personages ---------- */
+var KLASSEN = {
+  H:{naam:'Hardware Hero', emoji:'🔧', tekst:'Jij wilt weten hoe iets van binnen werkt. Sleutelen, onderdelen vervangen en een pc weer aan de praat krijgen: daar word jij blij van.', sterk:['Handig met onderdelen','Geduldig bij lastige reparaties','Nauwkeurig werken'], plekken:'een reparatiebedrijf, computerwinkel of IT-afdeling met een werkplaats'},
+  D:{naam:'Helpdesk Held', emoji:'🎧', tekst:'Jij helpt mensen graag verder. Je luistert, legt rustig uit en blijft vriendelijk, ook als iemand gestrest is.', sterk:['Goed luisteren','Duidelijk uitleggen','Klantvriendelijk blijven'], plekken:'een servicedesk, school, gemeente of zorginstelling'},
+  N:{naam:'Netwerk Ninja', emoji:'🌐', tekst:'Jij ziet hoe alles met elkaar verbonden is. Kabels, wifi en netwerken: jij wilt dat alles snel en stabiel draait.', sterk:['Logisch nadenken','Overzicht houden','Problemen stap voor stap oplossen'], plekken:'een installatiebedrijf, ICT-dienstverlener of groot bedrijf met een eigen netwerk'},
+  S:{naam:'Security Scout', emoji:'🔐', tekst:'Jij let op wat er mis kan gaan. Wachtwoorden, accounts en verdachte mails: jij houdt de boel veilig.', sterk:['Oplettend','Betrouwbaar','Regels serieus nemen'], plekken:'een ICT-dienstverlener, gemeente, ziekenhuis of groot bedrijf'}
+};
+
+var HUID = ['#F6D3B3','#E8B48C','#C98F62','#9A6540','#6E4529'];
+var HAARKLEUR = ['#2B2118','#5A3A20','#8F5A2B','#C9A05A','#7B7B7B','#111111','#A63F2B','#3B6FD1','#C64E9C'];
+var SHIRT = ['#2F6DA8','#1D9E75','#C8553D','#6A4FB6','#D69A1E','#37474F','#B2467E','#13243A'];
+var HAARSTIJL = ['Kort','Scheiding','Lang','Knot','Krullen','Hoog voorhoofd','Bob','Staart','Geen haar'];
+
+function avatarSvg(av){
+  av = av || {};
+  var huid=HUID[av.huid||0], haar=HAARKLEUR[av.haarkleur||0], shirt=SHIRT[av.shirt||0], st=av.haar||0;
+  var achter='', voor='';
+  if(st===0) voor='<path d="M33 54C30 22 90 22 87 54 80 41 72 37 60 37 48 37 40 41 33 54Z" fill="'+haar+'"/>';
+  if(st===1) voor='<path d="M33 58C26 18 94 18 87 58 85 45 79 38 71 36 61 45 45 45 38 45 36 49 34 53 33 58Z" fill="'+haar+'"/>';
+  if(st===2){ achter='<path d="M29 56C25 14 95 14 91 56L95 98C87 104 79 100 79 92L41 92C41 100 33 104 25 98Z" fill="'+haar+'"/>'; voor='<path d="M34 52C34 26 86 26 86 52 78 42 66 40 60 36 54 42 42 42 34 52Z" fill="'+haar+'"/>'; }
+  if(st===3){ achter='<circle cx="60" cy="19" r="12" fill="'+haar+'"/>'; voor='<path d="M33 54C30 22 90 22 87 54 78 40 42 40 33 54Z" fill="'+haar+'"/>'; }
+  if(st===4){ voor=[[36,42],[42,32],[52,27],[63,26],[74,29],[82,37],[86,47],[34,51]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="9" fill="'+haar+'"/>';}).join(''); }
+  if(st===5) voor='<path d="M35 46C40 26 80 26 85 46 74 38 46 38 35 46Z" fill="'+haar+'"/>';
+  if(st===6){ achter='<path d="M29 58C25 16 95 16 91 58L93 84C86 89 80 86 79 80L41 80C40 86 34 89 27 84Z" fill="'+haar+'"/>'; voor='<path d="M33 54C33 24 87 24 87 54 80 44 66 42 58 37 52 44 40 46 33 54Z" fill="'+haar+'"/>'; }
+  if(st===7){ achter='<path d="M82 32C104 34 108 72 94 92 97 70 93 52 82 44Z" fill="'+haar+'"/>'; voor='<path d="M33 54C30 22 90 22 87 54 82 42 70 36 56 38 46 40 38 46 33 54Z" fill="'+haar+'"/>'; }
+  var ogen='<circle class="oog" cx="50" cy="57" r="3.2" fill="#222"/><circle class="oog" cx="70" cy="57" r="3.2" fill="#222"/>';
+  var bril=av.bril?'<g fill="none" stroke="#333" stroke-width="2"><circle cx="50" cy="57" r="8"/><circle cx="70" cy="57" r="8"/><path d="M58 57h4"/></g>':'';
+  var baard=av.baard?'<path d="M36 62C37 94 83 94 84 62 79 73 71 76 60 76 49 76 41 73 36 62Z" fill="'+haar+'"/>':'';
+  var mond='<path d="M50 70Q60 79 70 70" fill="none" stroke="'+(av.baard?'#f3d6c6':'#7a3b2c')+'" stroke-width="2.6" stroke-linecap="round"/>';
+  var oren='<circle cx="34" cy="59" r="5" fill="'+huid+'"/><circle cx="86" cy="59" r="5" fill="'+huid+'"/>'+(av.oorbel?'<circle cx="34" cy="67" r="2.7" fill="#E8B923"/><circle cx="86" cy="67" r="2.7" fill="#E8B923"/>':'');
+  return '<svg viewBox="0 0 120 140" aria-hidden="true">'+achter+'<path d="M16 140C16 104 38 94 60 94S104 104 104 140Z" fill="'+shirt+'"/><rect x="52" y="78" width="16" height="22" rx="7" fill="'+huid+'"/>'+oren+'<ellipse cx="60" cy="56" rx="26" ry="29" fill="'+huid+'"/>'+ogen+bril+baard+mond+voor+'</svg>';
+}
+var AV_TOM = {huid:0,haar:1,haarkleur:2,shirt:0};
+var AV_RECEPTIE = {huid:2,haar:3,haarkleur:0,shirt:1,oorbel:true};
+var AV_ROBIN = {huid:3,haar:6,haarkleur:5,shirt:5,bril:true};
+
+/* ---------- XP, sterren en levels ---------- */
+function tekstKlaar(k){ return ls(k).trim().length >= MIN_TEKST; }
+function cvKlaar(id){ return ls(id).trim().length >= MIN_CV; }
+function rolSleutel(w,s){ return 'quest_rol_w'+w+'_s'+s; }
+function rolKlaar(w,s){ return ls(rolSleutel(w,s)) === '1'; }
+function praktijkKnopTekst(klaar){ return klaar ? '✓ Opdracht afgerond (+'+XP_ROL+' XP)' : '🛠️ Ik heb deze opdracht afgerond (+'+XP_ROL+' XP)'; }
+function gameKlaar(id){ return !!(G[id] && G[id].klaar); }
+function gameXP(id){ var g=G[id]; if(!g || !g.klaar) return 0; return 40 + Math.round(40 * (g.max ? g.beste/g.max : 1)); }
+
+function weekTaken(w){
+  var t=[];
+  weken[w].secties.forEach(function(s,si){
+    if(s.type==='cv'){ cvVelden.forEach(function(v){ t.push({klaar:cvKlaar(v.id), xp:XP_CV}); }); return; }
+    if(s.type==='praktijk') t.push({klaar:rolKlaar(w,si), xp:XP_ROL});
+    (s.items||[]).forEach(function(it,ii){ if(it.type==='tekst') t.push({klaar:tekstKlaar('w'+w+'_s'+si+'_i'+ii), xp:XP_TEKST}); });
+  });
+  GAMES_PER_WEEK[w].forEach(function(id){ t.push({klaar:gameKlaar(id), game:id}); });
+  return t;
+}
+function checklistSleutels(w){
+  var k=[];
+  weken[w].secties.forEach(function(s,si){ (s.items||[]).forEach(function(it,ii){ if(it.type==='checklist') it.items.forEach(function(x,ci){ k.push('w'+w+'_s'+si+'_i'+ii+'_'+ci); }); }); });
+  return k;
+}
+function weekXP(w){
+  var xp=0;
+  weekTaken(w).forEach(function(t){ if(t.klaar) xp += t.game ? gameXP(t.game) : t.xp; });
+  checklistSleutels(w).forEach(function(k){ if(ls(k)==='1') xp += XP_CHECK; });
+  return xp;
+}
+function totaalXP(){ var x=0; for(var w=0; w<weken.length; w++) x+=weekXP(w); return x; }
+function weekVoortgang(w){ var t=weekTaken(w), d=t.filter(function(x){return x.klaar;}).length; return {klaar:d, totaal:t.length, p:t.length?d/t.length:0}; }
+function sterren(w){ var p=weekVoortgang(w).p; return p>=1?3:p>=0.6?2:p>=0.25?1:0; }
+function sterHtml(n){ var h=''; for(var i=0;i<3;i++) h+= i<n?'<b>★</b>':'★'; return h; }
+function spelerLevel(xp){ var l=0; for(var i=0;i<LEVELS.length;i++) if(xp>=LEVELS[i]) l=i; return l; }
+
+/* ---------- rugzak (= stage-dossier) ---------- */
+var RUGZAK = [
+  {w:0, naam:'Zelfreflectie', emoji:'🪞', keys:['w0_s1_i0','w0_s2_i0','w0_s2_i1']},
+  {w:0, naam:'Intro-tekst eerste werkdag', emoji:'🎤', keys:['w0_s3_i0']},
+  {w:1, naam:'Longlist stagebedrijven', emoji:'📋', keys:['w1_s1_i0']},
+  {w:1, naam:'Top 3 stagebedrijven', emoji:'🕵️', keys:['w1_s2_i0']},
+  {w:2, naam:'Cv', emoji:'📄', keys:['cv_naam','cv_profiel','cv_opleiding','cv_vaardigheden'], min:MIN_CV},
+  {w:2, naam:'LinkedIn-samenvatting', emoji:'💼', keys:['w2_s1_i1']},
+  {w:3, naam:'Sollicitatiebrief Paul ICT BV', emoji:'📨', keys:['w3_s0_i0']},
+  {w:3, naam:'Sollicitatiemail Paul ICT BV', emoji:'✉️', keys:['w3_s1_i0']},
+  {w:4, naam:'Antwoorden en eigen vragen', emoji:'💬', keys:['w4_s0_i0','w4_s0_i1']},
+  {w:4, naam:'Feedbackverslag gesprek', emoji:'📝', keys:['w4_s1_i1']},
+  {w:5, naam:'Vragen stageovereenkomst', emoji:'📑', keys:['w5_s0_i1']},
+  {w:5, naam:'Gespreksverslag BPV-coördinator', emoji:'🤝', keys:['w5_s2_i1']},
+  {w:5, naam:'Sollicitatie echt stagebedrijf', emoji:'🎯', keys:['w5_s3_i0']},
+  {w:6, naam:"Do's en don'ts", emoji:'✅', keys:['w6_s0_i0']},
+  {w:6, naam:'Eindreflectie', emoji:'🌟', keys:['w6_s2_i0']}
+];
+function rzBinnen(r){ return r.keys.every(function(k){ return ls(k).trim().length >= (r.min||MIN_TEKST); }); }
+function rzAantal(){ return RUGZAK.filter(rzBinnen).length; }
+function rugzakVol(){ return rzAantal() === RUGZAK.length; }
+function certificaatOpen(){ return rugzakVol() && gameKlaar('eindquiz'); }
+
+/* ---------- badges ---------- */
+function aantalTeksten(){ var n=0; weken.forEach(function(wk,w){ wk.secties.forEach(function(s,si){ (s.items||[]).forEach(function(it,ii){ if(it.type==='tekst' && tekstKlaar('w'+w+'_s'+si+'_i'+ii)) n++; }); }); }); return n; }
+function aantalRollen(){ var n=0; weken.forEach(function(wk,w){ wk.secties.forEach(function(s,si){ if(s.type==='praktijk' && rolKlaar(w,si)) n++; }); }); return n; }
+function beste(id){ return G[id] ? G[id].beste : -1; }
+var BADGES = [
+  {id:'personage', naam:'Karakter gekozen', emoji:'🧬', tekst:'Je ontdekte wat voor ICT’er je bent.', ok:function(){ return gameKlaar('quiz'); }},
+  {id:'match', naam:'Matchmaker', emoji:'💘', tekst:'Je swipete door alle stagebedrijven.', ok:function(){ return gameKlaar('swipe'); }},
+  {id:'blik', naam:'Scherpe blik', emoji:'👁️', tekst:'Alle drie de cv’s goed beoordeeld.', ok:function(){ return beste('cvblik')===3; }},
+  {id:'tom', naam:'Tom gered', emoji:'🛟', tekst:'Je vond de posts die Tom een stage kosten.', ok:function(){ return gameKlaar('tom'); }},
+  {id:'jager', naam:'Foutenjager', emoji:'🔎', tekst:'Alle fouten in de sollicitatiemail gevonden.', ok:function(){ return gameKlaar('mail'); }},
+  {id:'baas', naam:'Eindbaas verslagen', emoji:'🏆', tekst:'Aangenomen in het sollicitatiegesprek.', ok:function(){ return beste('baas')>=9; }},
+  {id:'kraak', naam:'Onkraakbaar', emoji:'🛡️', tekst:'Je deelde geen wachtwoord, ook niet onder druk.', ok:function(){ return !!(G.dilemma && G.dilemma.extra && G.dilemma.extra.wachtwoord); }},
+  {id:'pen', naam:'Pennenridder', emoji:'✍️', tekst:'10 opdrachten uitgeschreven.', ok:function(){ return aantalTeksten()>=10; }},
+  {id:'team', naam:'Doener', emoji:'🛠️', tekst:'5 praktijkopdrachten afgerond.', ok:function(){ return aantalRollen()>=5; }},
+  {id:'rugzak', naam:'Rugzak vol', emoji:'🎒', tekst:'Alle dossierproducten verzameld.', ok:rugzakVol},
+  {id:'start', naam:'Klaar voor de start', emoji:'🚀', tekst:'Certificaat behaald.', ok:certificaatOpen}
+];
+function verdiendeBadges(){ return BADGES.filter(function(b){ return b.ok(); }).map(function(b){ return b.id; }); }
+
+/* ---------- meldingen, confetti, kopiëren ---------- */
+function toast(emoji, kop, tekst){
+  var t=document.createElement('div'); t.className='toast';
+  t.innerHTML='<span class="t-emoji" aria-hidden="true">'+emoji+'</span><span><b>'+kop+'</b>'+(tekst||'')+'</span>';
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(function(){ t.classList.add('weg'); setTimeout(function(){ t.remove(); },320); },4600);
+}
+function confetti(){
+  if(rustig) return;
+  var kl=['#1D9E75','#F2B632','#8A4FD1','#2F7DD1','#D13F5B'];
+  for(var i=0;i<44;i++){ (function(i){
+    var d=document.createElement('div'); d.className='snipper';
+    d.style.left=Math.random()*100+'vw'; d.style.background=kl[i%5];
+    d.style.animationDuration=(1.6+Math.random()*1.8)+'s'; d.style.animationDelay=Math.random()*.4+'s';
+    document.body.appendChild(d); setTimeout(function(){ d.remove(); },4200);
+  })(i); }
+}
+function kopieer(tekst){
+  return new Promise(function(klaar){
+    function oud(){ var ta=document.createElement('textarea'); ta.value=tekst; ta.style.position='fixed'; ta.style.left='-9999px'; document.body.appendChild(ta); ta.select(); var ok=false; try{ ok=document.execCommand('copy'); }catch(e){} ta.remove(); return ok; }
+    if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(tekst).then(function(){ klaar(true); }, function(){ klaar(oud()); });
+    else klaar(oud());
+  });
+}
+function kopieerMelding(ok){ toast(ok?'📋':'⚠️', ok?'Gekopieerd!':'Kopiëren lukte niet', ok?'Plak het met Ctrl+V in je stage-dossier.':'Selecteer de tekst en druk op Ctrl+C.'); }
+
+/* Kijkt of er nieuwe badges of een nieuw level zijn. Eerste keer: stil vastleggen
+   (zodat studenten met oude antwoorden niet bedolven worden onder meldingen). */
+function checkVoortgang(){
+  var xp=totaalXP(), lvl=spelerLevel(xp), badges=verdiendeBadges();
+  var gezien=lsJson('quest_gezien', null);
+  if(!gezien){ lsZet('quest_gezien', JSON.stringify({lvl:lvl, badges:badges})); renderHUD(); return; }
+  var nieuw=badges.filter(function(b){ return gezien.badges.indexOf(b)===-1; });
+  var feest=false;
+  if(lvl>gezien.lvl){ toast('⬆️','Level up!','Je bent nu '+TITELS[lvl]+' (level '+(lvl+1)+').'); feest=true; }
+  nieuw.forEach(function(id){ var b=BADGES.filter(function(x){return x.id===id;})[0]; toast(b.emoji,'Nieuwe badge: '+b.naam, b.tekst); feest=true; });
+  if(feest) confetti();
+  lsZet('quest_gezien', JSON.stringify({lvl:Math.max(lvl,gezien.lvl), badges:gezien.badges.concat(nieuw)}));
+  renderHUD();
+}
+
+/* ---------- HUD ---------- */
+function renderHUD(){
+  var xp=totaalXP(), li=spelerLevel(xp), vol=LEVELS[li+1], vor=LEVELS[li];
+  var pct=vol?Math.round((xp-vor)/(vol-vor)*100):100, kl=KLASSEN[S.klasse];
+  document.getElementById('hud').innerHTML='<div class="hud-binnen">'+
+    '<button class="hud-speler" data-a="personage" aria-label="Personage bekijken en aanpassen"><span class="hud-av">'+avatarSvg(S.av)+'</span><span class="hud-naam"><b>'+esc(S.naam||'Nieuwe speler')+'</b><small>'+(kl?kl.emoji+' '+kl.naam:'Nog geen klasse')+'</small></span></button>'+
+    '<div class="hud-xp"><div class="hud-lvl"><span class="lvl-badge">Lvl '+(li+1)+'</span><span>'+TITELS[li]+'</span><span class="hud-xpgetal">'+xp+' XP</span></div><div class="xpbalk" role="progressbar" aria-label="XP tot volgend level" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i></div><small>'+(vol?(vol-xp)+' XP tot level '+(li+2):'Maximaal level bereikt!')+'</small></div>'+
+    '<button class="hud-knop" data-a="badges" aria-label="Badges">🏅<b>'+verdiendeBadges().length+'</b><span>/'+BADGES.length+'</span></button>'+
+    '<button class="hud-knop" data-a="rugzak" aria-label="Rugzak (stage-dossier)">🎒<b>'+rzAantal()+'</b><span>/'+RUGZAK.length+'</span></button></div>';
+}
+
+/* ---------- kaart ---------- */
+function volgendeWeek(){ for(var w=0;w<weken.length;w++) if(weekVoortgang(w).p<1) return w; return -1; }
+function renderKaart(){
+  var rijH=150, n=weken.length, H=110+n*rijH+110, pts=[];
+  for(var i=0;i<n;i++) pts.push([i%2?71:29, 80+i*rijH]);
+  var fin=[50, 80+n*rijH];
+  var alle=pts.concat([fin]), d='M'+alle[0][0]+' '+alle[0][1];
+  for(var j=1;j<alle.length;j++) d+=' C'+alle[j-1][0]+' '+(alle[j-1][1]+75)+' '+alle[j][0]+' '+(alle[j][1]-75)+' '+alle[j][0]+' '+alle[j][1];
+  var volg=volgendeWeek(), nieuweSpeler=!S.klasse && totaalXP()===0;
+  var knopen=pts.map(function(p,w){
+    var v=weekVoortgang(w), st=v.p>=1?'klaar':v.klaar?'bezig':'nieuw';
+    return '<button class="knoop '+st+(w===volg?' volgende':'')+'" style="left:'+p[0]+'%;top:'+p[1]+'px;--k:'+KLEUR[w]+'" data-a="level" data-w="'+w+'" aria-label="Level '+(w+1)+': '+LEVELNAAM[w]+', '+sterren(w)+' van 3 sterren">'+
+      '<span class="knoop-cirkel" aria-hidden="true">'+LEVELICOON[w]+'<span class="knoop-nr">'+(w+1)+'</span></span>'+
+      '<span class="knoop-ster" aria-hidden="true">'+sterHtml(sterren(w))+'</span><span class="knoop-titel">'+LEVELNAAM[w]+'</span><span class="knoop-sub">'+v.klaar+'/'+v.totaal+' missies · '+weekXP(w)+' XP</span>'+
+      (w===volg?'<span class="knoop-volgende">'+(v.klaar?'Ga verder':'Volgende')+'</span>':'')+'</button>';
+  }).join('');
+  var cert=certificaatOpen();
+  knopen+='<button class="knoop finish'+(cert?' klaar':' dicht')+'" style="left:50%;top:'+fin[1]+'px" data-a="certificaat"><span class="knoop-cirkel" aria-hidden="true">'+(cert?'🏆':'🔒')+'</span><span class="knoop-titel">Stageplek!</span><span class="knoop-sub">'+(cert?'Bekijk je certificaat':'Certificaat: rugzak vol + eindquiz')+'</span></button>';
+  var h='<section class="held"><div><h1>Quest: <span>Stageplek</span></h1><p>Op weg naar je ICT-stage · Medewerker ICT niveau 2 · Ter AA Helmond · 7 levels</p></div><img src="'+LOGO+'" alt="Ter AA Helmond"></section>';
+  if(nieuweSpeler) h+='<section class="welkom"><span class="groot-emoji" aria-hidden="true">🎮</span><div><h2>Welkom, nieuwe speler!</h2><p>In 7 levels bereid je je voor op je stage. Speel minigames, maak missies, verzamel je stage-dossier in je rugzak en verdien XP en badges. Begin bij level 1: daar ontdek je wat voor ICT’er jij bent.</p><div class="acties">'+(S.naam?'':'<button class="knop primair" data-a="personage">🧑‍💻 Stap 1: maak je personage</button>')+'<button class="knop'+(S.naam?' primair':'')+'" data-a="level" data-w="0">▶ '+(S.naam?'':'Stap 2: ')+'Start level 1</button></div></div></section>';
+  h+='<details class="uitleg-spel"><summary>❓ Hoe werkt het?</summary><div class="regels">'+
+    '<div><span>✍️</span><span><b>+'+XP_TEKST+' XP</b> per opdracht die je uitschrijft (minimaal '+MIN_TEKST+' tekens)</span></div>'+
+    '<div><span>🎮</span><span><b>40–80 XP</b> per minigame, hoe beter je score hoe meer XP</span></div>'+
+    '<div><span>🛠️</span><span><b>+'+XP_ROL+' XP</b> als je een praktijkopdracht hebt afgerond</span></div>'+
+    '<div><span>☑️</span><span><b>+'+XP_CHECK+' XP</b> per vinkje in een checklist</span></div>'+
+    '<div><span>⭐</span><span><b>Sterren</b>: maak alle missies van een level af voor 3 sterren</span></div>'+
+    '<div><span>🎒</span><span><b>Rugzak</b>: dit is je stage-dossier. Verzamel alle '+RUGZAK.length+' producten</span></div>'+
+    '</div><p style="margin-top:8px;font-size:13px;color:var(--tekst-licht)">💾 Alles wordt automatisch bewaard in deze browser op jouw laptop. Er gaat niets naar internet en er is geen ranglijst.</p></details>';
+  h+='<section class="wereld" style="height:'+H+'px" aria-label="Spelkaart met 7 levels"><svg class="pad" viewBox="0 0 100 '+H+'" preserveAspectRatio="none" aria-hidden="true"><path d="'+d+'" fill="none" stroke="#c9d3e2" stroke-width="10" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="'+d+'" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'+knopen+'</section>';
+  h+='<div class="kaart-acties"><button class="knop" data-a="rugzak"><span>🎒</span>Rugzak</button><button class="knop" data-a="badges"><span>🏅</span>Badges</button><button class="knop" data-a="personage"><span>🧑‍💻</span>Personage</button><button class="knop" data-a="export"><span>📥</span>Alles exporteren</button></div><button class="opnieuw-link" data-a="opnieuw">↺ Opnieuw beginnen…</button>';
+  document.getElementById('app').innerHTML=h;
+}
+
+/* ---------- level ---------- */
+function xpChip(len, min, xp){
+  if(len>=min) return '<span class="xp-chip klaar">✓ +'+xp+' XP</span>';
+  if(len===0) return '<span class="xp-chip">+'+xp+' XP</span>';
+  return '<span class="xp-chip">nog '+(min-len)+' tekens voor +'+xp+' XP</span>';
+}
+function tekstItemHtml(k, it, nr){
+  var v=ls(k);
+  return '<div class="opdracht"><div class="opdracht-titel"><span class="nr">'+nr+'</span><span class="t">'+it.label+'</span><span id="chip_'+k+'">'+xpChip(v.trim().length,MIN_TEKST,XP_TEKST)+'</span></div>'+
+    (it.vraag?'<div class="opdracht-info">'+it.vraag+'</div>':'')+
+    '<textarea id="ta_'+k+'" data-key="'+k+'" data-min="'+MIN_TEKST+'" data-xp="'+XP_TEKST+'" placeholder="'+esc(it.ph||'')+'" aria-label="'+esc(it.label)+'">'+esc(v)+'</textarea>'+
+    '<div class="acties" style="margin-top:7px"><button class="knop klein" data-a="kopieer" data-key="'+k+'">📋 Kopiëren naar dossier</button></div></div>';
+}
+function checklistHtml(k, it, nr){
+  var aan=it.items.filter(function(x,ci){ return ls(k+'_'+ci)==='1'; }).length;
+  return '<div class="opdracht"><div class="opdracht-titel"><span class="nr">'+nr+'</span><span class="t">'+it.label+'</span><span class="xp-chip'+(aan?' klaar':'')+'" id="chip_'+k+'">'+aan+'/'+it.items.length+' · +'+XP_CHECK+' XP per vinkje</span></div><div class="checklist" role="group" aria-label="'+esc(it.label)+'">'+
+    it.items.map(function(x,ci){ var ck=k+'_'+ci; return '<button class="check" role="checkbox" aria-checked="'+(ls(ck)==='1')+'" data-a="check" data-key="'+ck+'" data-lijst="'+k+'" data-n="'+it.items.length+'"><span class="cb" aria-hidden="true"></span><span>'+x+'</span></button>'; }).join('')+'</div></div>';
+}
+function itemsHtml(w, si, s){
+  var nr=1;
+  return (s.items||[]).map(function(it,ii){ var k='w'+w+'_s'+si+'_i'+ii; return it.type==='tekst'?tekstItemHtml(k,it,nr++):it.type==='checklist'?checklistHtml(k,it,nr++):''; }).join('');
+}
+function missieStatus(w, si, s){
+  var t=0, d=0;
+  if(s.type==='cv'){ cvVelden.forEach(function(v){ t++; if(cvKlaar(v.id)) d++; }); }
+  else { if(s.type==='praktijk'){ t++; if(rolKlaar(w,si)) d++; } (s.items||[]).forEach(function(it,ii){ if(it.type==='tekst'){ t++; if(tekstKlaar('w'+w+'_s'+si+'_i'+ii)) d++; } }); }
+  if(!t) return '<span class="m-status">checklist</span>';
+  return '<span class="m-status'+(d===t?' klaar':'')+'" id="mst_'+w+'_'+si+'">'+(d===t?'✓ klaar':d+'/'+t)+'</span>';
+}
+function missieHtml(w, si, s){
+  var inhoud='';
+  if(s.type==='dossieruitleg'){
+    return '<details class="missie" open><summary><span class="m-icoon" style="background:#FFF3D6">🎒</span><span class="m-titel">Je rugzak = je stage-dossier</span><span class="m-pijl" aria-hidden="true">▾</span></summary><div class="m-body">'+
+      '<div class="dossier-uitleg"><strong>Je stage-dossier is de verzameling van alles wat je maakt tijdens deze 7 lessen.</strong> In deze game heet dat je <b>rugzak</b> 🎒. Elke week verzamel je één of meer producten. Aan het einde heb je een compleet dossier dat je kunt laten zien aan je stagebedrijf en inleveren bij school.</div>'+
+      '<p class="m-uitleg">Sla je stage-dossier ook op in de digitale omgeving die je school gebruikt:</p><ul class="opslag"><li>📁 Microsoft OneDrive / Teams (via je schoolaccount)</li><li>📁 Google Drive</li><li>📁 Een map op je schoollaptop die je ook thuis kunt bereiken</li></ul>'+
+      '<p class="m-uitleg">Maak een map aan met de naam <strong>Stage-dossier [jouw naam]</strong>. Gebruik de knoppen “Kopiëren naar dossier” om je antwoorden te kopiëren en plak ze in een Word-document in die map.</p></div></details>';
+  }
+  if(s.type==='cv'){
+    inhoud='<p class="m-uitleg">Vul hieronder alle onderdelen van je cv in. Aan het einde kopieer je alles in één keer en plak je het in Word of een AI-tool om er een mooi cv van te maken.</p>'+
+      cvVelden.map(function(v,i){ var val=ls(v.id); return '<div class="cv-veld"><label for="ta_'+v.id+'"><span class="nr">'+(i+1)+'</span>'+v.label+' <span id="chip_'+v.id+'">'+xpChip(val.trim().length,MIN_CV,XP_CV)+'</span></label><textarea id="ta_'+v.id+'" data-key="'+v.id+'" data-min="'+MIN_CV+'" data-xp="'+XP_CV+'" placeholder="'+esc(v.ph)+'">'+esc(val)+'</textarea></div>'; }).join('')+
+      '<div class="ai-tip"><span aria-hidden="true">🤖</span><span><strong>Tip:</strong> Kopieer alles wat je hebt ingevuld en plak het in een AI-tool zoals Claude (claude.ai) of ChatGPT. Vraag dan: <em>“Maak van deze informatie een professioneel cv in het Nederlands.”</em> Je krijgt een nette versie die je kunt gebruiken als basis in Word of Canva.</span></div>'+
+      '<button class="knop primair" data-a="kopieercv">📋 Alles kopiëren naar stage-dossier</button>';
+    return '<details class="missie" open><summary><span class="m-icoon" style="background:#FFE398">📄</span><span class="m-titel">Missie: bouw je cv</span>'+missieStatus(w,si,s)+'<span class="m-pijl" aria-hidden="true">▾</span></summary><div class="m-body">'+inhoud+'</div></details>';
+  }
+  if(s.uitleg) inhoud+='<p class="m-uitleg">'+s.uitleg+'</p>';
+  var praktijk = s.type==='praktijk';
+  if(praktijk && s.stappen) inhoud+='<ol class="stappen">'+s.stappen.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ol>';
+  inhoud+=itemsHtml(w,si,s);
+  if(praktijk){
+    var gedaan=rolKlaar(w,si);
+    inhoud+='<button class="knop rol-knop'+(gedaan?' gedaan':'')+'" data-a="rol" data-w="'+w+'" data-s="'+si+'" aria-pressed="'+gedaan+'">'+praktijkKnopTekst(gedaan)+'</button>';
+  }
+  var titel=s.titel;
+  return '<details class="missie" open><summary><span class="m-icoon" style="background:'+(s.bg||'#eee')+'">'+s.icoon+'</span><span class="m-titel">'+(praktijk?'Praktijk: ':'Missie: ')+titel+'</span>'+missieStatus(w,si,s)+'<span class="m-pijl" aria-hidden="true">▾</span></summary><div class="m-body">'+inhoud+'</div></details>';
+}
+function gameKaartHtml(id){
+  var g=GAMES[id], r=G[id];
+  return '<div class="game-kaart"><span class="g-emoji" aria-hidden="true">'+g.emoji+'</span><h3>'+g.titel+'</h3><p>'+g.kort+'</p>'+
+    '<span class="g-status">'+(r&&r.klaar?'Beste score: '+r.beste+' van '+r.max+' · '+gameXP(id)+' XP':'Nog niet gespeeld · tot 80 XP')+'</span>'+
+    '<button class="knop goud" data-a="game" data-id="'+id+'">'+(r&&r.klaar?'↻ Opnieuw spelen':'▶ Spelen')+'</button></div>';
+}
+function bannerStats(w){
+  var v=weekVoortgang(w);
+  return '<span class="chip"><span class="ster">'+sterHtml(sterren(w))+'</span></span><span class="chip">'+v.klaar+'/'+v.totaal+' missies</span><span class="chip">'+weekXP(w)+' XP verdiend</span>';
+}
+function renderLevel(w){
+  var wk=weken[w], ls_=lesstarters[w], delen=wk.titel.split(' — ');
+  var h='<div class="lvl-nav" style="--k:'+KLEUR[w]+'"><button class="terug" data-a="kaart">← Naar de kaart</button><div class="lvl-pillen" role="navigation" aria-label="Levels">'+
+    weken.map(function(x,i){ return '<button class="lvl-pil'+(i===w?' actief':'')+(sterren(i)===3?' klaar':'')+'" style="--k:'+KLEUR[i]+'" data-a="level" data-w="'+i+'" aria-label="Level '+(i+1)+'"'+(i===w?' aria-current="page"':'')+'>'+(i+1)+'</button>'; }).join('')+'</div></div>';
+  h+='<section class="banner" style="--k:'+KLEUR[w]+'" data-icoon="'+LEVELICOON[w]+'"><div class="banner-lvl">Level '+(w+1)+' · '+delen[0]+'</div><h1>'+(delen[1]||wk.titel)+'</h1><p>'+wk.intro+'</p><div class="banner-stats" id="lvl-stats">'+bannerStats(w)+'</div></section>';
+  h+='<div style="--k:'+KLEUR[w]+'">';
+  h+='<section class="scene"><div class="scene-label"><span>🎬 Openingsscène · klassikaal</span><button class="knop klein" data-a="groot" data-w="'+w+'">⛶ Groot scherm</button></div><p class="scene-tekst">'+ls_.tekst+'</p><div class="scene-vraag">👉 '+ls_.vraag+'</div></section>';
+  h+='<h2 class="blok-kop">🎮 Minigame'+(GAMES_PER_WEEK[w].length>1?'s':'')+'</h2><div class="games">'+GAMES_PER_WEEK[w].map(gameKaartHtml).join('')+'</div>';
+  var missies='', rollen='';
+  wk.secties.forEach(function(s,si){ if(s.type==='praktijk') rollen+=missieHtml(w,si,s); else missies+=missieHtml(w,si,s); });
+  h+='<h2 class="blok-kop">🗺️ Missies <small>schrijf je antwoorden, ze worden vanzelf bewaard</small></h2>'+missies;
+  if(rollen) h+='<h2 class="blok-kop">🛠️ Praktijkopdracht <small>volg de stappen, vink daarna af</small></h2>'+rollen;
+  h+='<h2 class="blok-kop">🎒 Buit van dit level</h2><div class="buit" id="buit">'+buitHtml(w)+'</div><p class="dossier-tekst"><b>Dossierproduct:</b> '+wk.dossier+'</p>';
+  if(w===6) h+='<h2 class="blok-kop">🏆 Certificaat</h2><div id="cert-blok">'+certBlokHtml()+'</div>';
+  h+='<details class="docent"><summary>🏫 Notitie voor de docent</summary><p>'+wk.docentnoot+'</p></details>';
+  h+='<div class="lvl-onder">'+(w>0?'<button class="knop" data-a="level" data-w="'+(w-1)+'">← Level '+w+'</button>':'<button class="knop" data-a="kaart">← Kaart</button>')+
+    (w<6?'<button class="knop primair" data-a="level" data-w="'+(w+1)+'">Level '+(w+2)+' →</button>':'<button class="knop primair" data-a="export">📥 Alles exporteren</button>')+'</div></div>';
+  document.getElementById('app').innerHTML=h;
+}
+function buitHtml(w){
+  return RUGZAK.filter(function(r){ return r.w===w; }).map(function(r){ var b=rzBinnen(r); return '<div class="buit-item'+(b?' binnen':'')+'"><span class="b-emoji" aria-hidden="true">'+r.emoji+'</span><span>'+r.naam+'<small>'+(b?'✓ In je rugzak':'Nog verzamelen')+'</small></span></div>'; }).join('');
+}
+function updateLevelLive(){
+  var m=location.hash.match(/^#level-(\d)$/); if(!m) return;
+  var w=parseInt(m[1],10)-1, st=document.getElementById('lvl-stats'); if(st) st.innerHTML=bannerStats(w);
+  var b=document.getElementById('buit'); if(b) b.innerHTML=buitHtml(w);
+  var c=document.getElementById('cert-blok'); if(c) c.innerHTML=certBlokHtml();
+  weken[w].secties.forEach(function(s,si){ var el=document.getElementById('mst_'+w+'_'+si); if(el){ var tmp=document.createElement('div'); tmp.innerHTML=missieStatus(w,si,s); el.replaceWith(tmp.firstChild); } });
+}
+
+/* ---------- certificaat ---------- */
+function certBlokHtml(){
+  if(certificaatOpen()) return '<p style="margin-bottom:8px">Je hebt alles verzameld. 🎉</p><button class="knop goud groot" data-a="certificaat">🏆 Bekijk je certificaat</button>';
+  var mis=RUGZAK.filter(function(r){ return !rzBinnen(r); });
+  return '<div class="mist">🔒 Je certificaat gaat open als je <b>rugzak vol</b> is en je de <b>eindquiz</b> hebt gespeeld.<ul style="margin-top:6px">'+
+    mis.map(function(r){ return '<li>'+r.emoji+' '+r.naam+' (level '+(r.w+1)+')</li>'; }).join('')+(gameKlaar('eindquiz')?'':'<li>🧠 Eindquiz (level 7)</li>')+'</ul></div>';
+}
+function certHtml(){
+  var kl=KLASSEN[S.klasse], dat=new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'});
+  return '<div class="cert"><img src="'+LOGO+'" alt="Ter AA Helmond"><h3>Certificaat</h3><p>Quest: Stageplek · Op weg naar je ICT-stage</p><div class="c-av">'+avatarSvg(S.av)+'</div>'+
+    '<div class="c-naam">'+esc(S.naam||'[kies een game-naam bij Personage]')+'</div><p>heeft alle 7 levels van de stagevoorbereiding voltooid en is <b>klaar voor de stage</b>.</p>'+
+    '<div class="c-stats"><span>'+(kl?kl.emoji+' '+kl.naam:'ICT’er')+'</span><span>Level '+(spelerLevel(totaalXP())+1)+' · '+TITELS[spelerLevel(totaalXP())]+'</span><span>'+totaalXP()+' XP</span><span>🏅 '+verdiendeBadges().length+' badges</span><span>🎒 '+RUGZAK.length+'/'+RUGZAK.length+' dossierproducten</span></div>'+
+    '<div class="c-datum">Medewerker ICT niveau 2 · Ter AA Helmond · '+dat+'</div></div>';
+}
+
+/* ---------- arena (overlay) ---------- */
+var arenaTerug=null, A=null;
+function openArena(titel, html, groot){
+  var ar=document.getElementById('arena');
+  if(ar.hidden) arenaTerug=document.activeElement;
+  ar.hidden=false; ar.classList.toggle('groot',!!groot); document.body.classList.add('arena-open');
+  document.getElementById('arena-titel').textContent=titel;
+  document.getElementById('arena-body').innerHTML=html;
+  ar.scrollTop=0;
+  document.getElementById('arena-titel').focus({preventScroll:true});
+}
+function sluitArena(){
+  stopTimer(); A=null;
+  var ar=document.getElementById('arena'); if(ar.hidden) return;
+  ar.hidden=true; document.body.classList.remove('arena-open');
+  renderView(true);
+  if(arenaTerug && document.body.contains(arenaTerug)) arenaTerug.focus({preventScroll:true});
+}
+function stopTimer(){ if(A && A.timer){ clearInterval(A.timer); A.timer=null; } }
+
+function toonRugzak(){ stopTimer(); A=null;
+  var h='<p style="margin-bottom:10px;color:var(--tekst-mid)">Je rugzak is je <b>stage-dossier</b>. Een product komt erin zodra je de opdracht hebt uitgeschreven (minimaal '+MIN_TEKST+' tekens). <b>'+rzAantal()+' van '+RUGZAK.length+'</b> verzameld.</p><div class="rugzak-lijst">'+
+    RUGZAK.map(function(r,i){ var b=rzBinnen(r); return '<div class="rz'+(b?' binnen':'')+'"><span class="b-emoji" aria-hidden="true">'+r.emoji+'</span><span class="rz-tekst">'+r.naam+'<small>Level '+(r.w+1)+' · '+(b?'✓ verzameld':'nog leeg')+'</small></span>'+(b?'<button class="knop klein" data-a="rzkopieer" data-i="'+i+'">📋 Kopieer</button>':'<button class="knop klein" data-a="level" data-w="'+r.w+'">Ga naar level '+(r.w+1)+'</button>')+'</div>'; }).join('')+
+    '</div><div class="acties"><button class="knop primair" data-a="export">📥 Alles exporteren (.txt)</button></div>';
+  openArena('🎒 Rugzak', h);
+}
+function toonBadges(){ stopTimer(); A=null;
+  var v=verdiendeBadges();
+  openArena('🏅 Badges', '<p style="margin-bottom:10px;color:var(--tekst-mid)"><b>'+v.length+' van '+BADGES.length+'</b> badges verdiend.</p><div class="badges">'+BADGES.map(function(b){ var ok=v.indexOf(b.id)!==-1; return '<div class="badge'+(ok?'':' dicht')+'"><div class="bd-emoji" aria-hidden="true">'+b.emoji+'</div><b>'+(ok?b.naam:'Nog geheim')+'</b><small>'+b.tekst+'</small></div>'; }).join('')+'</div>');
+}
+function toonCertificaat(){ stopTimer(); A=null;
+  if(!certificaatOpen()){ openArena('🔒 Certificaat', certBlokHtml()); return; }
+  openArena('🏆 Certificaat', certHtml()+'<div class="acties" style="justify-content:center"><button class="knop primair" data-a="print">🖨️ Printen of opslaan als PDF</button><button class="knop" data-a="personage">✏️ Naam of personage aanpassen</button></div>');
+}
+function editorHtml(){
+  var av=S.av, kl=KLASSEN[S.klasse];
+  function stalen(veld, lijst){ return '<div class="stalen">'+lijst.map(function(c,i){ return '<button class="staal" style="background:'+c+'" data-a="av" data-veld="'+veld+'" data-v="'+i+'" aria-pressed="'+((av[veld]||0)===i)+'" aria-label="'+veld+' '+(i+1)+'"></button>'; }).join('')+'</div>'; }
+  function aanuit(veld, label){ return '<button class="stijl-knop" data-a="av" data-veld="'+veld+'" data-v="toggle" aria-pressed="'+!!av[veld]+'">'+label+'</button>'; }
+  var intro = S.naam ? '' : '<div class="eerst-personage"><b>👋 Welkom bij StageQuest!</b>Maak eerst je personage: kies een game-naam (niet je echte naam) en geef je poppetje een uiterlijk. Daarna begin je bij level 1. Je kunt het later altijd nog aanpassen.</div>';
+  return intro+'<div class="editor"><div class="editor-pre">'+avatarSvg(av)+'<b>'+esc(S.naam||'Nieuwe speler')+'</b><small>'+(kl?kl.emoji+' '+kl.naam:'Nog geen klasse')+'</small></div><div>'+
+    '<div class="veld-groep"><span>Je game-naam (geen echte naam)</span><input class="naamveld" id="naamveld" maxlength="20" value="'+esc(S.naam)+'" placeholder="Bijv. PixelPro of ByteBoss" spellcheck="false"></div>'+
+    '<div class="veld-groep"><span>Huid</span>'+stalen('huid',HUID)+'</div>'+
+    '<div class="veld-groep"><span>Kapsel</span><div class="stalen">'+HAARSTIJL.map(function(n,i){ return '<button class="stijl-knop" data-a="av" data-veld="haar" data-v="'+i+'" aria-pressed="'+((av.haar||0)===i)+'">'+n+'</button>'; }).join('')+'</div></div>'+
+    '<div class="veld-groep"><span>Haarkleur</span>'+stalen('haarkleur',HAARKLEUR)+'</div>'+
+    '<div class="veld-groep"><span>Shirt</span>'+stalen('shirt',SHIRT)+'</div>'+
+    '<div class="veld-groep"><span>Extra’s</span><div class="stalen">'+aanuit('bril','👓 Bril')+aanuit('baard','🧔 Baard')+aanuit('oorbel','✨ Oorbellen')+'</div></div>'+
+    '<div class="acties"><button class="knop primair" data-a="sluit">✓ Klaar</button><button class="knop" data-a="opnieuw">↺ Opnieuw beginnen</button>'+(S.klasse?'<button class="knop" data-a="game" data-id="quiz">↻ Test opnieuw doen</button>':'<button class="knop goud" data-a="game" data-id="quiz">🧬 Doe de personage-test</button>')+'</div></div></div>';
+}
+/* ---------- opnieuw beginnen ----------
+   Wist alleen gegevens van deze quest. Andere pagina's (zoals de dagtaken: p6_*) blijven staan. */
+function questSleutels(alles){
+  var k=[], cv=cvVelden.map(function(v){ return v.id; });
+  try { for(var i=0;i<localStorage.length;i++){ var s=localStorage.key(i);
+    if(/^quest_/.test(s) || (alles && (/^w\d+_s\d+_i\d+(_\d+)?$/.test(s) || /^oud_/.test(s) || cv.indexOf(s)!==-1))) k.push(s); } } catch(e){}
+  return k;
+}
+function toonOpnieuw(){
+  stopTimer(); A=null;
+  openArena('↺ Opnieuw beginnen',
+    '<p style="margin-bottom:12px;color:var(--tekst-mid)">Kies wat je wilt wissen. Dit geldt alleen voor deze quest in deze browser. Je gegevens bij andere tools (zoals Praktijk Dagtaken) blijven staan.</p>'+
+    '<div class="reset-keuze"><h3>🎮 Alleen de game opnieuw</h3><p>Wist je personage, je naam, scores van de minigames, badges en afgevinkte praktijkopdrachten. <b>Je antwoorden, checklists en cv blijven staan</b> en tellen meteen weer mee voor je XP.</p><div class="acties"><button class="knop" data-a="wis" data-soort="game">Alleen de game wissen…</button></div></div>'+
+    '<div class="reset-keuze" style="border-color:#efc2bd"><h3>🧹 Alles wissen</h3><p>Wist ook <b>al je antwoorden, checklists en je cv</b>. Je begint helemaal opnieuw, als nieuwe speler. Tip: exporteer eerst je stage-dossier, dan heb je een kopie.</p><div class="acties"><button class="knop" data-a="export">📥 Eerst exporteren</button><button class="knop gevaar" data-a="wis" data-soort="alles">Alles wissen…</button></div></div>'+
+    '<div class="acties"><button class="knop" data-a="sluit">Annuleren</button></div>');
+}
+function toonWisBevestig(soort){
+  var n=questSleutels(soort==='alles').length;
+  openArena('⚠️ Weet je het zeker?',
+    '<div class="fb fout" style="margin-top:0"><b>'+(soort==='alles'?'Alles wissen: ook je antwoorden en cv.':'Alleen de game wissen: je antwoorden blijven staan.')+'</b>Dit kan niet ongedaan worden gemaakt ('+n+' opgeslagen onderdelen).</div>'+
+    '<div class="acties"><button class="knop gevaar" data-a="wisbevestig" data-soort="'+soort+'">Ja, wissen en opnieuw beginnen</button><button class="knop" data-a="opnieuw" data-focus>Nee, terug</button></div>');
+  var f=document.querySelector('#arena-body [data-focus]'); if(f) f.focus({preventScroll:true});
+}
+function wisQuest(soort){
+  questSleutels(soort==='alles').forEach(function(k){ try { localStorage.removeItem(k); } catch(e){} });
+  S={naam:'', klasse:'', av:{huid:1,haar:0,haarkleur:1,shirt:0,bril:false,baard:false,oorbel:false}, quiz:null};
+  G={}; INST={geenTijd:false};
+  sluitArenaStil();
+  if(location.hash!=='#kaart') history.replaceState(null,'','#kaart');
+  renderView(); checkVoortgang(); window.scrollTo(0,0);
+  toast('↺', 'Opnieuw begonnen', soort==='alles'?'Alles is gewist. Veel plezier, nieuwe speler!':'De game is gewist. Je antwoorden staan er nog.');
+}
+function toonEditor(){ stopTimer(); A=null; openArena('🧑‍💻 Jouw personage', editorHtml()); }
+function toonGroot(w){ stopTimer(); A=null;
+  var x=lesstarters[w];
+  openArena('🎬 Level '+(w+1)+' · Openingsscène', '<p class="groot-tekst">'+x.tekst+'</p><div class="groot-vraag">👉 '+x.vraag+'</div>', true);
+}
+
+/* ---------- export (zelfde opzet als de oude pagina, plus spelgegevens) ---------- */
+function exporteerAlles(){
+  var kl=KLASSEN[S.klasse];
+  var t="=== STAGE-DOSSIER EXPORT ===\nOp weg naar je ICT-stage — Ter AA Helmond\nGegenereerd op: "+new Date().toLocaleDateString('nl-NL')+"\n";
+  t+="Naam: "+(S.naam||'(niet ingevuld)')+"\nPersonage: "+(kl?kl.naam:'(test nog niet gedaan)')+" · Level "+(spelerLevel(totaalXP())+1)+" · "+totaalXP()+" XP · "+verdiendeBadges().length+" badges\n";
+  t+="Minigames: "+Object.keys(GAMES).map(function(id){ return GAMES[id].titel+' '+(G[id]&&G[id].klaar?G[id].beste+'/'+G[id].max:'-'); }).join(' · ')+"\n";
+  weken.forEach(function(week,wIdx){
+    t+="\n"+'='.repeat(50)+"\n"+week.titel+"\n"+'='.repeat(50)+"\n\n";
+    week.secties.forEach(function(s,sIdx){
+      if(s.type==='cv'){ t+="--- CV ---\n"; cvVelden.forEach(function(v){ t+="\n"+v.label+":\n"+(ls(v.id)||'(niet ingevuld)')+"\n"; }); t+="\n"; return; }
+      (s.items||[]).forEach(function(it,iIdx){ if(it.type==='tekst') t+="--- "+it.label+" ---\n"+(ls('w'+wIdx+'_s'+sIdx+'_i'+iIdx)||'(niet ingevuld)')+"\n\n"; });
+    });
+  });
+  var blob=new Blob([t],{type:'text/plain;charset=utf-8'}), url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download='stage-dossier-export.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); },1000);
+  toast('📥','Export gemaakt','Het bestand stage-dossier-export.txt staat in je Downloads.');
+}
+function kopieerCv(){
+  var labels=["Naam en contactgegevens","Persoonlijk profiel","Opleiding","ICT-vaardigheden","Werkervaring & vrijwilligerswerk","Overige informatie"];
+  var t="=== MIJN CV — STAGE-DOSSIER ===\n\nPlak deze tekst in Claude.ai of ChatGPT en vraag: 'Maak van deze informatie een professioneel cv in het Nederlands.'\n\n";
+  cvVelden.forEach(function(v,i){ t+="--- "+labels[i]+" ---\n"+(ls(v.id).trim()||'(niet ingevuld)')+"\n\n"; });
+  kopieer(t).then(kopieerMelding);
+}
+
+/* ---------- routering ---------- */
+function renderView(behoudScroll){
+  var y=window.scrollY, m=location.hash.match(/^#level-(\d)$/);
+  if(m && +m[1]>=1 && +m[1]<=weken.length) renderLevel(+m[1]-1); else renderKaart();
+  renderHUD();
+  if(behoudScroll) window.scrollTo(0,y);
+}
+window.addEventListener('hashchange', function(){ sluitArenaStil(); renderView(); window.scrollTo(0,0); });
+function sluitArenaStil(){ stopTimer(); A=null; var ar=document.getElementById('arena'); ar.hidden=true; document.body.classList.remove('arena-open'); }
+
+/* ---------- invoer en klikken ---------- */
+var hudTimer=null;
+document.addEventListener('input', function(e){
+  var el=e.target;
+  if(el.id==='naamveld'){ S.naam=el.value.trim(); bewaarS(); renderHUD(); var p=document.querySelector('.editor-pre b'); if(p) p.textContent=S.naam||'Nieuwe speler'; return; }
+  if(el.tagName==='TEXTAREA' && el.dataset.key){
+    lsZet(el.dataset.key, el.value);
+    var chip=document.getElementById('chip_'+el.dataset.key);
+    if(chip) chip.innerHTML=xpChip(el.value.trim().length, +el.dataset.min, +el.dataset.xp);
+    clearTimeout(hudTimer); hudTimer=setTimeout(function(){ updateLevelLive(); checkVoortgang(); },350);
+  }
+});
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape' && !document.getElementById('arena').hidden){ sluitArena(); return; }
+  if(A && GAMES[A.id] && GAMES[A.id].toets) GAMES[A.id].toets(e);
+});
+document.getElementById('arena').addEventListener('click', function(e){ if(e.target.id==='arena') sluitArena(); });
+document.addEventListener('click', function(e){
+  var g=e.target.closest('[data-g]');
+  if(g && A){ gameAct(g.dataset.g, g); return; }
+  var b=e.target.closest('[data-a]'); if(!b) return;
+  var a=b.dataset.a;
+  if(a==='level'){ var w=+b.dataset.w; if(location.hash==='#level-'+(w+1)){ sluitArena(); window.scrollTo(0,0); } else location.hash='#level-'+(w+1); return; }
+  if(a==='kaart'){ location.hash='#kaart'; return; }
+  if(a==='sluit'){ sluitArena(); return; }
+  if(a==='game'){ startGame(b.dataset.id); return; }
+  if(a==='rugzak'){ toonRugzak(); return; }
+  if(a==='badges'){ toonBadges(); return; }
+  if(a==='personage'){ toonEditor(); return; }
+  if(a==='opnieuw'){ toonOpnieuw(); return; }
+  if(a==='wis'){ toonWisBevestig(b.dataset.soort); return; }
+  if(a==='wisbevestig'){ wisQuest(b.dataset.soort); return; }
+  if(a==='certificaat'){ toonCertificaat(); return; }
+  if(a==='groot'){ toonGroot(+b.dataset.w); return; }
+  if(a==='export'){ exporteerAlles(); return; }
+  if(a==='kopieercv'){ kopieerCv(); return; }
+  if(a==='print'){ document.getElementById('print-cert').innerHTML=certHtml(); window.print(); return; }
+  if(a==='kopieer'){ kopieer(ls(b.dataset.key)).then(kopieerMelding); return; }
+  if(a==='rzkopieer'){ var r=RUGZAK[+b.dataset.i]; kopieer(r.keys.map(function(k){ return ls(k).trim(); }).join('\n\n')).then(kopieerMelding); return; }
+  if(a==='check'){
+    var aan=b.getAttribute('aria-checked')!=='true'; lsZet(b.dataset.key, aan?'1':'0'); b.setAttribute('aria-checked', aan);
+    var k=b.dataset.lijst, n=+b.dataset.n, cnt=0; for(var i=0;i<n;i++) if(ls(k+'_'+i)==='1') cnt++;
+    var c=document.getElementById('chip_'+k); if(c){ c.textContent=cnt+'/'+n+' · +'+XP_CHECK+' XP per vinkje'; c.classList.toggle('klaar',cnt>0); }
+    updateLevelLive(); checkVoortgang(); return;
+  }
+  if(a==='rol'){
+    var key=rolSleutel(+b.dataset.w,+b.dataset.s), nu=ls(key)!=='1'; lsZet(key, nu?'1':'0');
+    b.classList.toggle('gedaan',nu); b.setAttribute('aria-pressed',nu); b.textContent=praktijkKnopTekst(nu);
+    updateLevelLive(); checkVoortgang(); return;
+  }
+  if(a==='av'){
+    var veld=b.dataset.veld; S.av[veld]= b.dataset.v==='toggle' ? !S.av[veld] : +b.dataset.v; bewaarS();
+    document.getElementById('arena-body').innerHTML=editorHtml(); renderHUD();
+    var terug=document.querySelector('[data-a="av"][data-veld="'+veld+'"]'+(b.dataset.v==='toggle'?'':'[data-v="'+b.dataset.v+'"]')); if(terug) terug.focus({preventScroll:true});
+    return;
+  }
+});
+
+/* ===================================================================
+   Minigames
+   =================================================================== */
+var GAMES_PER_WEEK = [['quiz'],['swipe'],['cvblik','tom'],['mail'],['baas'],['dilemma'],['eindquiz']];
+function spelerNaam(){ return '[jouw naam]'; }  /* in brieven en gesprekken gebruik je je echte naam; de game-naam hoort daar niet */
+function vul(t){ return t.replace(/\{naam\}/g, esc(spelerNaam())); }
+
+function startGame(id){ stopTimer(); A={id:id, fase:'start'}; tekenGame(); }
+function tekenGame(behoud){
+  var g=GAMES[A.id], ar=document.getElementById('arena'), body=document.getElementById('arena-body');
+  if(ar.hidden){ openArena(g.emoji+' '+g.titel, g.render()); }
+  else {
+    document.getElementById('arena-titel').textContent=g.emoji+' '+g.titel;
+    var y=ar.scrollTop, act=document.activeElement, sel=null;
+    if(behoud && act && act.dataset && act.dataset.g) sel='[data-g="'+act.dataset.g+'"]'+(act.dataset.i!=null?'[data-i="'+act.dataset.i+'"]':'');
+    body.innerHTML=g.render();
+    if(behoud){ ar.scrollTop=y; var t=sel&&body.querySelector(sel); if(t) t.focus({preventScroll:true}); }
+    else { ar.scrollTop=0; var f=body.querySelector('[data-focus]')||document.getElementById('arena-titel'); f.focus({preventScroll:true}); }
+  }
+  if(g.na) g.na();
+}
+function gameAct(a, el){
+  var g=GAMES[A.id];
+  if(a==='tijd'){ INST.geenTijd=el.checked; bewaarInst(); return; }
+  if(a==='start'){ A.fase='spel'; g.begin(); tekenGame(); return; }
+  if(a==='opnieuw'){ startGame(A.id); return; }
+  g.act(a, el);
+}
+function startscherm(g, getimed){
+  return '<div class="startscherm"><div class="s-emoji" aria-hidden="true">'+g.emoji+'</div><h3 class="vraag-kop" style="margin:.3rem 0 0">'+g.titel+'</h3><p>'+g.uitleg+'</p>'+
+    (getimed?'<label class="schakel"><input type="checkbox" data-g="tijd"'+(INST.geenTijd?' checked':'')+'> Zonder tijdsdruk spelen</label>':'')+
+    '<div class="acties" style="justify-content:center;margin-top:16px"><button class="knop primair groot" data-g="start" data-focus>▶ Start</button></div>'+
+    (G[A.id]&&G[A.id].klaar?'<p style="font-size:13px;margin-top:10px">Je beste score tot nu toe: <b>'+G[A.id].beste+' van '+G[A.id].max+'</b></p>':'')+'</div>';
+}
+/* Een eenmaal verdiende prestatie (true) blijft staan, ook als je het spel later slechter speelt. */
+function samenvoegen(oud, nieuw){ var r=Object.assign({}, oud||{}); Object.keys(nieuw||{}).forEach(function(k){ r[k]=(r[k]===true)?true:nieuw[k]; }); return r; }
+function finishGame(score, max, extra){
+  var id=A.id, vorig=G[id]||{};
+  G[id]={klaar:true, score:score, max:max, beste:Math.max(score, vorig.klaar?vorig.beste:0), extra:samenvoegen(vorig.extra, extra), keer:(vorig.keer||0)+1};
+  bewaarG(); A.fase='uitslag'; A.score=score; A.max=max; A.nieuwRecord=!vorig.klaar||score>vorig.beste;
+  if(score===max) confetti();
+  checkVoortgang();
+}
+function resultaatHtml(kop, tekst, extra){
+  var p=A.max?A.score/A.max:1, st=p>=1?3:p>=0.67?2:p>0?1:0;
+  return '<div class="resultaat"><div class="res-sterren" aria-label="'+st+' van 3 sterren">'+sterHtml(st)+'</div><h3>'+kop+'</h3><p>'+tekst+'</p>'+
+    '<div class="res-score"><span>Score<b>'+A.score+' / '+A.max+'</b></span><span>XP voor deze game<b>'+gameXP(A.id)+'</b></span>'+(A.nieuwRecord?'<span>🎉<b>Nieuw record</b></span>':'')+'</div>'+
+    (extra||'')+'<div class="acties"><button class="knop" data-g="opnieuw">↻ Nog een keer</button><button class="knop primair" data-a="sluit" data-focus>Terug naar het level</button></div></div>';
+}
+function balk(p){ return '<div class="timer-balk"><i style="width:'+Math.round(p*100)+'%"></i></div>'; }
+
+var GAMES = {};
+
+/* ---------- 1. Personage-test ---------- */
+GAMES.quiz = {
+  titel:'Wat voor ICT’er ben jij?', emoji:'🧬', kort:'Zes vragen. De uitslag bepaalt je klasse: Hardware Hero, Helpdesk Held, Netwerk Ninja of Security Scout.',
+  uitleg:'Beantwoord zes vragen. Er zijn geen foute antwoorden: kies wat het best bij jou past. Daarna maak je je eigen personage.',
+  vragen:[
+    {v:'De laptop van een vriend doet raar. Wat doe je als eerste?', o:[['D','Ik vraag rustig wat er precies gebeurt'],['H','Ik schroef hem open en kijk of er iets los zit'],['S','Ik scan hem op virussen'],['N','Ik check of de wifi wel werkt']]},
+    {v:'Je ideale vrijdagmiddag op je stage?', o:[['N','Kabels trekken en een switch aansluiten'],['S','Accounts en wachtwoorden controleren'],['H','Nieuwe pc’s in elkaar zetten'],['D','Collega’s helpen met hun vragen']]},
+    {v:'Welke rol pak jij in een teamgame?', o:[['H','De bouwer die alles in elkaar zet'],['N','De verkenner die de hele map kent'],['D','De healer die het team helpt'],['S','De tank die het team beschermt']]},
+    {v:'Wat zou je het liefst leren?', o:[['S','Hoe je phishing herkent'],['D','Iets uitleggen zonder moeilijke woorden'],['N','Hoe ip-adressen werken'],['H','Een ssd of videokaart vervangen']]},
+    {v:'Waar word je blij van?', o:[['N','Alles is verbonden en supersnel'],['H','Iets werkt weer nadat ik het repareerde'],['S','Een hacker die níet binnenkomt'],['D','Iemand die zegt: “Top, dank je wel!”']]},
+    {v:'Welke tool pak je als eerste?', o:[['D','Een headset'],['S','Een wachtwoordmanager'],['H','Een schroevendraaier'],['N','Een netwerkkabeltester']]}
+  ],
+  begin:function(){ A.i=0; A.antw=[]; },
+  render:function(){
+    var g=this;
+    if(A.fase==='start') return startscherm(g);
+    if(A.fase==='spel'){ var q=g.vragen[A.i]; return '<div class="voortgang-g"><span>Vraag '+(A.i+1)+' van '+g.vragen.length+'</span><span>'+'●'.repeat(A.i+1)+'○'.repeat(g.vragen.length-A.i-1)+'</span></div><div class="vraag-kop">'+q.v+'</div><div class="opties">'+q.o.map(function(o,j){ return '<button class="optie" data-g="kies" data-i="'+j+'"'+(j===0?' data-focus':'')+'>'+o[1]+'</button>'; }).join('')+'</div>'; }
+    var sc=S.quiz||{}, kl=KLASSEN[S.klasse], tot=g.vragen.length;
+    return '<div class="resultaat"><h3>Jij bent een…</h3><div class="klasse-kaart"><span class="k-emoji" aria-hidden="true">'+kl.emoji+'</span><div><h3>'+kl.naam+'</h3><p>'+kl.tekst+'</p><ul>'+kl.sterk.map(function(s){ return '<li>'+s+'</li>'; }).join('')+'</ul><p style="margin-top:6px">Past goed bij stageplekken zoals '+kl.plekken+'.</p></div></div>'+
+      '<div class="balken">'+['H','D','N','S'].map(function(k){ var n=sc[k]||0; return '<div class="balk-rij"><span>'+KLASSEN[k].emoji+' '+KLASSEN[k].naam+'</span><span class="balk-bg"><i style="width:'+Math.round(n/tot*100)+'%"></i></span><span>'+Math.round(n/tot*100)+'%</span></div>'; }).join('')+'</div>'+
+      '<p>Gebruik dit bij de eerste missie: schrijf in je eigen woorden welk ICT-werk jou trekt en waarom.</p>'+
+      '<div class="acties" style="justify-content:center"><button class="knop goud groot" data-a="personage" data-focus>🧑‍💻 Maak nu je personage</button><button class="knop" data-g="opnieuw">↻ Test opnieuw</button></div></div>';
+  },
+  act:function(a, el){
+    if(a!=='kies') return;
+    A.antw.push(this.vragen[A.i].o[+el.dataset.i][0]); A.i++;
+    if(A.i<this.vragen.length){ tekenGame(); return; }
+    var sc={H:0,D:0,N:0,S:0}; A.antw.forEach(function(k){ sc[k]++; });
+    var best='D', max=-1; A.antw.slice().reverse().forEach(function(k){ if(sc[k]>max){ max=sc[k]; best=k; } });
+    S.klasse=best; S.quiz=sc; bewaarS(); finishGame(1,1); tekenGame();
+  }
+};
+
+/* ---------- 2. Bedrijven swipen ---------- */
+var CHECK_TYPES = ['Lokaal computer-/reparatiebedrijf','Gemeente of overheidsinstelling','School of onderwijsinstelling','Ziekenhuis of zorginstelling','ICT-dienstverlener / managed service provider','Groot bedrijf met interne IT-afdeling','Webshop of e-commercebedrijf','Installatiebedrijf (netwerk, bekabeling)'];
+GAMES.swipe = {
+  titel:'Swipe je stageplek', emoji:'💘', kort:'Acht (fictieve) stagebedrijven. Veeg naar rechts als het je wat lijkt, naar links als het niets voor je is.',
+  uitleg:'Je ziet acht verzonnen stagebedrijven. Veeg naar rechts (of klik 👍) als het je interessant lijkt, naar links (👎) als het niets voor je is. Je kunt ook de pijltjestoetsen gebruiken.',
+  kaarten:[
+    {naam:'PC Dokter Helmond', e:'🔧', t:0, plaats:'Helmond', grootte:'4 medewerkers', taken:'Laptops repareren, onderdelen vervangen en klanten helpen aan de balie', sfeer:'Klein team, je doet van alles'},
+    {naam:'Gemeente Peelstad – team ICT', e:'🏛️', t:1, plaats:'Peelstad', grootte:'25 ICT’ers', taken:'Werkplekken inrichten, accounts aanmaken en meehelpen op de servicedesk', sfeer:'Groot team, vaste werktijden en duidelijke regels'},
+    {naam:'Het Kompas College – ICT-team', e:'🏫', t:2, plaats:'Eindhoven', grootte:'5 ICT’ers', taken:'Chromebooks en digiborden fixen, docenten en leerlingen helpen', sfeer:'Druk in schooltijd, rustig in de vakanties'},
+    {naam:'Zorggroep De Linde – servicedesk', e:'🏥', t:3, plaats:'Deurne', grootte:'12 ICT’ers', taken:'Meldingen van zorgmedewerkers oplossen en apparatuur op afdelingen vervangen', sfeer:'Mensen rekenen echt op je, privacy is heel belangrijk'},
+    {naam:'CloudWerk ICT-diensten', e:'☁️', t:4, plaats:'Eindhoven', grootte:'30 medewerkers', taken:'Klanten op afstand helpen, laptops klaarmaken en mee naar klanten op locatie', sfeer:'Jong team, veel verschillende klanten'},
+    {naam:'Brabant Logistiek – IT-afdeling', e:'🏭', t:5, plaats:'Helmond', grootte:'600 medewerkers, 8 ICT’ers', taken:'Scanners en printers in het magazijn, werkplekken en kleine netwerkklussen', sfeer:'Groot bedrijf, jij hoort bij de interne IT'},
+    {naam:'Gamegear Online – webshop', e:'🛒', t:6, plaats:'Mierlo', grootte:'15 medewerkers', taken:'Retouren testen, gaming-pc’s samenstellen en helpen met de webshop', sfeer:'Snel tempo en veel hardware'},
+    {naam:'Kabelkracht Installatietechniek', e:'🔌', t:7, plaats:'Geldrop', grootte:'10 monteurs', taken:'Netwerkkabels trekken, wifi-punten ophangen en meten bij klanten', sfeer:'Veel onderweg, praktisch werk'}
+  ],
+  begin:function(){ A.i=0; A.ja=[]; },
+  kaartHtml:function(k, cls){
+    return '<div class="swipe-kaart '+cls+'"'+(cls==='top'?' id="swipe-top"':'')+'><span class="sw-stempel ja">MATCH</span><span class="sw-stempel nee">NOPE</span><div class="sw-emoji" aria-hidden="true">'+k.e+'</div><div class="sw-type">'+CHECK_TYPES[k.t]+'</div><div class="sw-naam">'+k.naam+'</div>'+
+      '<div class="sw-regel"><span aria-hidden="true">📍</span>'+k.plaats+' · '+k.grootte+'</div><div class="sw-regel"><span aria-hidden="true">🛠️</span>'+k.taken+'</div><div class="sw-regel"><span aria-hidden="true">💬</span>'+k.sfeer+'</div></div>';
+  },
+  render:function(){
+    var g=this;
+    if(A.fase==='start') return startscherm(g);
+    if(A.fase==='spel'){
+      var h='<div class="voortgang-g"><span>Bedrijf '+(A.i+1)+' van '+g.kaarten.length+'</span><span>💘 '+A.ja.length+' matches</span></div><div class="swipe-veld" aria-live="polite">';
+      for(var j=Math.min(A.i+2,g.kaarten.length-1); j>=A.i; j--) h+=g.kaartHtml(g.kaarten[j], j===A.i?'top':j===A.i+1?'achter':'achter2');
+      return h+'</div><div class="swipe-knoppen"><button class="rond nee" data-g="nee" aria-label="Niets voor mij" data-focus>👎</button><button class="rond ja" data-g="ja" aria-label="Interessant">👍</button></div><p style="text-align:center;font-size:12.5px;color:var(--tekst-licht);margin-top:8px">Fictieve bedrijven om te oefenen. Echte erkende leerbedrijven zoek je in missie 2 op s-bb.nl.</p>';
+    }
+    var matches=A.ja.map(function(i){ return g.kaarten[i]; });
+    var lijst=matches.length?'<div class="rugzak-lijst" style="text-align:left;margin:10px 0">'+matches.map(function(k){ return '<div class="rz binnen"><span class="b-emoji">'+k.e+'</span><span class="rz-tekst">'+k.naam+'<small>'+CHECK_TYPES[k.t]+'</small></span></div>'; }).join('')+'</div>':'<p>Geen enkele match? Kijk nog eens kritisch: welk soort werk spreekt je wél aan?</p>';
+    return resultaatHtml(matches.length+' match'+(matches.length===1?'':'es')+'!', 'Deze soorten bedrijven spreken jou aan. Zet ze in je checklist en zoek daarna echte erkende leerbedrijven van dit soort op s-bb.nl.',
+      lijst+(matches.length?'<div class="acties" style="justify-content:center"><button class="knop goud" data-g="checklist">☑️ Zet mijn matches in de checklist van missie 1</button></div><div id="sw-melding" class="fb goed" hidden></div>':''));
+  },
+  na:function(){
+    var k=document.getElementById('swipe-top'); if(!k) return;
+    var x0=null, dx=0, g=this;
+    k.addEventListener('pointerdown', function(e){ x0=e.clientX; dx=0; k.setPointerCapture(e.pointerId); k.classList.add('sleept'); });
+    k.addEventListener('pointermove', function(e){ if(x0===null) return; dx=e.clientX-x0; k.style.transform='translateX('+dx+'px) rotate('+(dx/14)+'deg)'; k.querySelector('.ja').style.opacity=Math.max(0,dx/100); k.querySelector('.nee').style.opacity=Math.max(0,-dx/100); });
+    function los(){ if(x0===null) return; x0=null; k.classList.remove('sleept'); if(Math.abs(dx)>90) g.kies(dx>0); else { k.style.transform=''; k.querySelector('.ja').style.opacity=0; k.querySelector('.nee').style.opacity=0; } }
+    k.addEventListener('pointerup', los); k.addEventListener('pointercancel', los);
+  },
+  kies:function(ja){
+    var k=document.getElementById('swipe-top'); if(!k || A.bezig) return;
+    A.bezig=true; k.style.transform=''; k.classList.add(ja?'weg-rechts':'weg-links');
+    var g=this;
+    setTimeout(function(){ A.bezig=false; if(ja) A.ja.push(A.i); A.i++; if(A.i>=g.kaarten.length) finishGame(1,1,{matches:A.ja}); tekenGame(); }, rustig?0:260);
+  },
+  act:function(a){
+    if(a==='ja'||a==='nee'){ this.kies(a==='ja'); return; }
+    if(a==='checklist'){
+      var g=this; A.ja.forEach(function(i){ lsZet('w1_s0_i0_'+g.kaarten[i].t,'1'); });
+      var m=document.getElementById('sw-melding'); m.hidden=false; m.textContent='✓ Je matches staan aangevinkt in “Soorten stagebedrijven” bij missie 1 van level 2.';
+      checkVoortgang();
+    }
+  },
+  toets:function(e){ if(A.fase!=='spel') return; if(e.key==='ArrowRight'){ e.preventDefault(); this.kies(true); } if(e.key==='ArrowLeft'){ e.preventDefault(); this.kies(false); } }
+};
+
+/* ---------- 3. 30 seconden: jij bent de werkgever ---------- */
+GAMES.cvblik = {
+  titel:'30 seconden: jij bent de werkgever', emoji:'👁️', kort:'Drie cv’s, elk 30 seconden. Wie nodig jij uit voor een gesprek?',
+  uitleg:'Een werkgever kijkt gemiddeld 30 seconden naar een cv. Nu ben jij de werkgever! Je krijgt drie cv’s te zien. Beslis per cv: uitnodigen, niet uitnodigen, of mist er iets belangrijks?',
+  keuzes:[['ja','✅ Uitnodigen'],['nee','❌ Niet uitnodigen'],['mist','⚠️ Er mist iets belangrijks']],
+  cvs:[
+    {naam:'Noor Bakker', contact:'noor.bakker@voorbeeld.nl · 06-12345678 · Helmond', profiel:'Gemotiveerde student Medewerker ICT die graag mensen helpt met computerproblemen. Ik zoek een stage op een servicedesk waar ik veel kan leren.', opleiding:'Medewerker ICT (niveau 2), Ter AA Helmond, 2025–nu', vaardigheden:'Windows 11 installeren, Microsoft Office, eerste ervaring met een ticketsysteem', ervaring:'Vakkenvuller bij een supermarkt (2024–nu)', juist:'ja',
+     punten:['Contactgegevens zijn compleet en het mailadres is netjes','Het profiel is kort en past bij de stage','Vaardigheden zijn concreet','Werkervaring laat zien dat Noor betrouwbaar is']},
+    {naam:'Jay de Vries', contact:'xXdarkslayerXx@voorbeeld.nl · 06-87654321', profiel:'ik zoek een stage want dat moet van school. ik ben goed met computers lol', opleiding:'Medewerker ICT, Ter AA', vaardigheden:'gamen, pc’s', ervaring:'-', juist:'nee',
+     punten:['Het mailadres is niet professioneel','“Dat moet van school” is geen motivatie','Geen hoofdletters, en “lol” hoort niet in een cv','Vaardigheden zijn veel te vaag']},
+    {naam:'Sem Jansen', contact:'', profiel:'Ik ben een handige ICT-student die graag met hardware werkt. In mijn vrije tijd bouw ik computers voor familie en vrienden.', opleiding:'Medewerker ICT (niveau 2), Ter AA Helmond, 2025–nu', vaardigheden:'Pc’s samenstellen, ssd en geheugen vervangen, Windows installeren, basiskennis netwerken', ervaring:'Vrijwilliger bij een repair café (2024–nu)', juist:'mist',
+     punten:['De inhoud is sterk: duidelijk profiel en goede vaardigheden','Maar er staan géén contactgegevens op!','De werkgever kan Sem dus niet uitnodigen','Check altijd: naam, mail, telefoon en woonplaats']}
+  ],
+  begin:function(){ A.i=0; A.goed=0; this.ronde(); },
+  ronde:function(){ A.sub='kijk'; A.tijd=30; A.keuze=null; },
+  render:function(){
+    var g=this;
+    if(A.fase==='start') return startscherm(g,true);
+    if(A.fase==='uitslag') return resultaatHtml(A.score===3?'Scherpe blik!':A.score===2?'Goed bezig!':'Oefenen maar!', 'Je beoordeelde '+A.score+' van de 3 cv’s goed. Gebruik deze tips voor je eigen cv in de missie hieronder.');
+    var c=g.cvs[A.i];
+    var h='<div class="voortgang-g"><span>Cv '+(A.i+1)+' van 3</span><span>✅ '+A.goed+' goed</span></div>';
+    if(A.sub==='kijk' && !INST.geenTijd) h+='<div class="timer"><span id="cv-tijd">'+A.tijd+' s</span>'+balk(A.tijd/30).replace('<i ','<i id="cv-balk" ')+'</div>';
+    h+='<div class="cv-papier'+(A.sub==='kijk'&&A.tijd<=0?' vervaagd':'')+'" id="cv-papier"><h4>'+c.naam+'</h4><div style="color:var(--tekst-licht)">'+(c.contact||'&nbsp;')+'</div>'+
+      '<div class="cv-sec">Profiel</div><div>'+c.profiel+'</div><div class="cv-sec">Opleiding</div><div>'+c.opleiding+'</div><div class="cv-sec">ICT-vaardigheden</div><div>'+c.vaardigheden+'</div><div class="cv-sec">Werkervaring</div><div>'+c.ervaring+'</div></div>';
+    if(A.sub==='kijk'){
+      if(A.tijd<=0 && !INST.geenTijd) h+='<div class="fb half" role="status"><b>⏰ Tijd is om!</b>Beslis nu op basis van wat je hebt gezien.</div>';
+      h+='<div class="opties" style="margin-top:12px">'+g.keuzes.map(function(k,j){ return '<button class="optie" data-g="kies" data-i="'+j+'"'+(j===0?' data-focus':'')+'>'+k[1]+'</button>'; }).join('')+'</div>';
+    } else {
+      var goed=A.keuze===c.juist, juistLabel=g.keuzes.filter(function(k){ return k[0]===c.juist; })[0][1];
+      h+='<div class="fb '+(goed?'goed':'fout')+'" role="status"><b>'+(goed?'✓ Goed gezien!':'✗ Niet helemaal. Het juiste antwoord: '+juistLabel)+'</b><ul style="margin:4px 0 0 18px">'+c.punten.map(function(p){ return '<li>'+p+'</li>'; }).join('')+'</ul></div>'+
+        '<div class="acties"><button class="knop primair" data-g="verder" data-focus>'+(A.i<2?'Volgend cv →':'Bekijk je score')+'</button></div>';
+    }
+    return h;
+  },
+  na:function(){
+    if(A.fase!=='spel' || A.sub!=='kijk' || INST.geenTijd || A.timer || A.tijd<=0) return;
+    A.timer=setInterval(function(){
+      A.tijd--;
+      var t=document.getElementById('cv-tijd'), b=document.getElementById('cv-balk');
+      if(t) t.textContent=Math.max(0,A.tijd)+' s'; if(b) b.style.width=Math.max(0,A.tijd/30*100)+'%';
+      if(A.tijd<=0){ stopTimer(); tekenGame(true); }
+    },1000);
+  },
+  act:function(a, el){
+    if(a==='kies'){ stopTimer(); A.keuze=this.keuzes[+el.dataset.i][0]; if(A.keuze===this.cvs[A.i].juist) A.goed++; A.sub='uitleg'; tekenGame(); return; }
+    if(a==='verder'){ A.i++; if(A.i>=3){ finishGame(A.goed,3); } else this.ronde(); tekenGame(); }
+  }
+};
+
+/* ---------- 4. Red Tom ---------- */
+GAMES.tom = {
+  titel:'Red Tom', emoji:'🛟', kort:'Tom wordt steeds afgewezen. Vind de vier posts op zijn profiel die hem een stage kosten.',
+  uitleg:'Tom snapt niet waarom hij steeds wordt afgewezen. Een werkgever heeft zijn profiel bekeken… Klik op de vier posts die Tom een stage kunnen kosten. Pas op: een goede post aanklikken telt als misser.',
+  posts:[
+    {b:'🍻🎉', t:'Zaterdag weer helemaal los gegaan 🍻🍻🍻 #zuipen', fout:true, uitleg:'Feestfoto’s met drank geven een werkgever geen goed beeld. Zet zulke posts op privé.'},
+    {b:'💻✨', t:'Mijn eerste eigen gaming-pc gebouwd! Alles zelf aangesloten 💪', fout:false, uitleg:'Top post! Dit laat zien dat Tom echt interesse heeft in ICT.'},
+    {b:'🤬', t:'Wat een k*tdocent, school is echt voor losers', fout:true, uitleg:'Schelden en negatief doen over school: een werkgever vraagt zich af hoe Tom over zijn werk gaat praten.'},
+    {b:'👵📱', t:'Vandaag oma geholpen met haar nieuwe telefoon instellen', fout:false, uitleg:'Prima! Dit laat zien dat Tom geduldig is en mensen graag helpt.'},
+    {b:'🤒🎮', t:'Weer ziek gemeld bij m’n bijbaan haha, lekker gamen 😎', fout:true, uitleg:'Hiermee laat Tom zien dat hij niet betrouwbaar is. Dat is precies wat een werkgever niet wil.'},
+    {b:'🏅', t:'Certificaat “Veilig online” gehaald via school ✅', fout:false, uitleg:'Goed! Dit laat zien dat Tom leergierig is.'},
+    {b:'🖥️📸', t:'Lol, op het werk van m’n oom staan alle wachtwoorden gewoon op een briefje bij het scherm 😂 (foto)', fout:true, uitleg:'Vertrouwelijke informatie delen is voor een ICT’er een grote fout. Een werkgever vertrouwt je dan niet met systemen.'},
+    {b:'⚽🏆', t:'Kampioen geworden met ons voetbalteam!', fout:false, uitleg:'Prima post. Dit laat zien dat Tom een teamspeler is.'}
+  ],
+  begin:function(){ A.rood=[]; A.groen=[]; A.mis=0; A.fb=null; },
+  render:function(){
+    var g=this;
+    if(A.fase==='start') return startscherm(g);
+    if(A.fase==='uitslag') return resultaatHtml('Tom is gered!', 'Je vond alle vier de posts met '+A.mis+' misser'+(A.mis===1?'':'s')+'. Google jezelf ook eens en check je eigen profielen (zie de checklist “Digitale voetafdruk”).');
+    var h='<div class="profiel"><span class="av-rond">'+avatarSvg(AV_TOM)+'</span><div><b>@tom_ict</b><br><small style="color:var(--tekst-licht)">Student Medewerker ICT · Helmond · openbaar profiel</small></div></div>'+
+      '<div class="voortgang-g"><span>Gevonden: '+A.rood.length+' van 4</span><span>Missers: '+A.mis+'</span></div>';
+    if(A.fb) h+='<div class="fb '+(A.fb.fout?'fout':'goed')+'" role="status" style="margin:0 0 10px"><b>'+(A.fb.fout?'🚩 Gevonden!':'👍 Deze is juist goed')+'</b>'+A.fb.uitleg+'</div>';
+    h+='<div class="posts">'+g.posts.map(function(p,i){ var r=A.rood.indexOf(i)!==-1, gr=A.groen.indexOf(i)!==-1;
+      return '<button class="post'+(r?' rood':gr?' groen':'')+'" data-g="post" data-i="'+i+'"'+(i===0?' data-focus':'')+' aria-pressed="'+(r||gr)+'"><span class="p-beeld" aria-hidden="true">'+p.b+'</span>'+p.t+'<span class="p-meta">♥ '+(12+i*7)+' · 💬 '+(i+2)+'</span>'+(r?'<span class="p-mark">🚩</span>':gr?'<span class="p-mark">✅</span>':'')+'</button>'; }).join('')+'</div>';
+    return h;
+  },
+  act:function(a, el){
+    if(a!=='post') return;
+    var i=+el.dataset.i, p=this.posts[i];
+    if(A.rood.indexOf(i)!==-1 || A.groen.indexOf(i)!==-1){ A.fb=p; tekenGame(true); return; }
+    if(p.fout) A.rood.push(i); else { A.groen.push(i); A.mis++; }
+    A.fb=p;
+    if(A.rood.length===4){ finishGame(Math.max(0,4-A.mis),4); tekenGame(); return; }
+    tekenGame(true);
+  }
+};
+
+/* ---------- 6. Fouten in de sollicitatiemail ---------- */
+GAMES.mail = {
+  titel:'Foutenjacht: de sollicitatiemail', emoji:'🔎', kort:'Sam stuurde deze mail naar een stagebedrijf. Er zitten zes fouten in. Vind jij ze allemaal?',
+  uitleg:'Sam wil stage lopen en stuurde deze mail. Er zitten zes fouten in. Klik op de stukjes die fout zijn. Pas op: een goed stukje aanklikken telt als misser.',
+  delen:[
+    {plek:'van', t:'xXgamerboyXx@voorbeeld.nl', fout:'Gebruik een net mailadres, bijvoorbeeld voornaam.achternaam@… of je schoolmail.'},
+    {plek:'onderwerp', t:'stage', fout:'Te vaag. Beter: “Stage-aanvraag Medewerker ICT – Sam de Wit”.'},
+    {plek:'body', t:'Hoi!!', fout:'Te informeel. Begin met “Geachte heer/mevrouw [naam],” of “Beste [naam],”.'},
+    {plek:'body', t:' Mijn naam is Sam de Wit en ik volg de opleiding Medewerker ICT (niveau 2) bij Ter AA in Helmond.', fout:null},
+    {plek:'body', t:' Ik zoek een stage want dat moet van school.', fout:'Dit is geen motivatie. Vertel waarom je juist bij dít bedrijf wilt werken.'},
+    {plek:'body', t:' Ik ben erg gemotifeerd en ik leer snel.', fout:'Spelfout: het is “gemotiveerd”. Laat je mail altijd nalezen of gebruik de spellingcontrole.'},
+    {plek:'body', t:' Ik kan beginnen vanaf 2 februari, voor 20 weken.', fout:null},
+    {plek:'body', t:' Zou ik een keer langs mogen komen voor een kennismakingsgesprek?', fout:null},
+    {plek:'body', t:' Groetjes, Sam 😎', fout:'Te informeel. Sluit af met “Met vriendelijke groet,” en je volledige naam en telefoonnummer. Geen emoji.'}
+  ],
+  begin:function(){ A.rood=[]; A.prima=[]; A.mis=0; A.fb=null; },
+  segHtml:function(i){ var d=this.delen[i], r=A.rood.indexOf(i)!==-1, p=A.prima.indexOf(i)!==-1; return '<button class="seg'+(r?' rood':p?' prima':'')+'" data-g="seg" data-i="'+i+'">'+d.t+'</button>'; },
+  render:function(){
+    var g=this;
+    if(A.fase==='start') return startscherm(g);
+    if(A.fase==='uitslag') return resultaatHtml('Alle fouten gevonden!', 'Je vond alle zes de fouten met '+A.mis+' misser'+(A.mis===1?'':'s')+'. Check je eigen sollicitatiemail in de missie hieronder op dezelfde punten.');
+    var h='<div class="voortgang-g"><span>Gevonden: '+A.rood.length+' van 6</span><span>Missers: '+A.mis+'</span></div>';
+    if(A.fb) h+='<div class="fb '+(A.fb.fout?'goed':'half')+'" role="status" style="margin:0 0 10px"><b>'+(A.fb.fout?'🚩 Fout gevonden!':'👍 Dit stukje is prima')+'</b>'+(A.fb.fout||'Hier is niets mis mee.')+'</div>';
+    var body=''; g.delen.forEach(function(d,i){ if(d.plek==='body') body+=g.segHtml(i); });
+    h+='<div class="mail-doc"><div class="mail-regel"><b>Van:</b> '+g.segHtml(0)+'</div><div class="mail-regel"><b>Aan:</b> info@stagebedrijf.voorbeeld</div><div class="mail-regel"><b>Onderwerp:</b> '+g.segHtml(1)+'</div><div class="mail-body">'+body+'</div></div>';
+    return h;
+  },
+  act:function(a, el){
+    if(a!=='seg') return;
+    var i=+el.dataset.i, d=this.delen[i];
+    if(A.rood.indexOf(i)===-1 && A.prima.indexOf(i)===-1){ if(d.fout) A.rood.push(i); else { A.prima.push(i); A.mis++; } }
+    A.fb=d;
+    if(A.rood.length===6){ finishGame(Math.max(0,6-A.mis),6); tekenGame(); return; }
+    tekenGame(true);
+  }
+};
+
+/* ---------- 7. Eindbaas: het sollicitatiegesprek ---------- */
+GAMES.baas = {
+  titel:'Eindbaas: het sollicitatiegesprek', emoji:'🏆', kort:'Robin de Wit, IT-manager bij CloudWerk, stelt zes vragen. Overtuig Robin en word aangenomen!',
+  uitleg:'Je zit tegenover Robin de Wit, IT-manager bij CloudWerk. Robin stelt zes vragen. Kies steeds het beste antwoord. Haal je minstens 9 van de 12 punten, dan ben je aangenomen!',
+  vragen:[
+    {v:'Vertel eens iets over jezelf.', o:[
+      {t:'Eh… wat wilt u weten?', p:0, fb:'Bereid deze vraag altijd voor. Hij komt in bijna elk gesprek.'},
+      {t:'Ik ben {naam}, ik doe Medewerker ICT bij Ter AA. In mijn vrije tijd bouw ik pc’s en ik help vaak familie met computerproblemen.', p:2, fb:'Sterk: kort, persoonlijk en met een link naar ICT.'},
+      {t:'Ik ben {naam} en ik game heel veel.', p:1, fb:'Eerlijk, maar maak de link met ICT en werk. Wat leer je ervan?'}]},
+    {v:'Waarom wil je juist bij ons stage lopen?', o:[
+      {t:'Het is dicht bij mijn huis.', p:1, fb:'Handig, maar laat ook zien dat je iets van het bedrijf weet.'},
+      {t:'Ik had geen andere plek gevonden.', p:0, fb:'Dat klinkt alsof je geen zin hebt. Zoek uit wat het bedrijf doet.'},
+      {t:'Jullie helpen veel verschillende klanten. Daar leer ik veel van, en ik werk graag met mensen.', p:2, fb:'Top: je laat zien dat je je hebt verdiept in het bedrijf.'}]},
+    {v:'Wat is jouw grootste zwakte?', o:[
+      {t:'Ik vind presenteren voor een groep spannend. Daarom bereid ik me goed voor en oefen ik vooraf, en het gaat steeds beter.', p:2, fb:'Perfect: een echte zwakte én wat je eraan doet.'},
+      {t:'Ik heb eigenlijk geen zwaktes. Ik ben gewoon overal goed in.', p:0, fb:'Net als Fatima… Dit klinkt arrogant en niet eerlijk.'},
+      {t:'Ik ben soms te perfectionistisch.', p:1, fb:'Dit hoort Robin elke dag. Maak het concreet en vertel wat je eraan doet.'}]},
+    {v:'Je krijgt een probleem dat je niet kunt oplossen. Wat doe je?', o:[
+      {t:'Ik zoek eerst zelf kort naar een oplossing. Lukt het niet, dan vraag ik een collega om hulp.', p:2, fb:'Precies goed: zelfstandig, maar je vraagt op tijd hulp.'},
+      {t:'Ik laat het liggen, iemand anders lost het wel op.', p:0, fb:'Daarmee laat je de klant in de steek.'},
+      {t:'Ik blijf proberen tot het werkt, ook als het de hele dag duurt.', p:1, fb:'Doorzetten is goed, maar vraag op tijd hulp. Een klant wacht niet de hele dag.'}]},
+    {v:'Een collega vraagt of je even zijn wachtwoord wilt intypen. Wat doe je?', o:[
+      {t:'Prima, het is toch voor het werk.', p:0, fb:'Nooit doen! Wachtwoorden deel je niet, ook niet met collega’s.'},
+      {t:'Ik vraag het eerst aan mijn begeleider.', p:1, fb:'Netjes, maar het antwoord is al duidelijk: wachtwoorden deel je nooit.'},
+      {t:'Dat doe ik niet. Wachtwoorden deel je nooit. Ik help hem wel op een andere manier.', p:2, fb:'Sterk antwoord. Robin ziet dat je betrouwbaar bent.'}]},
+    {v:'Heb jij nog vragen voor ons?', o:[
+      {t:'Wat doet een stagiair hier op een normale dag? En wie wordt mijn begeleider?', p:2, fb:'Goede vragen! Je laat zien dat je echt wilt weten wat je gaat doen.'},
+      {t:'Nee hoor.', p:0, fb:'Altijd een vraag stellen! Anders lijkt het alsof je geen interesse hebt.'},
+      {t:'Hoeveel krijg ik betaald?', p:1, fb:'Mag je vragen, maar begin met vragen over het werk.'}]}
+  ],
+  begin:function(){ A.i=0; A.punten=0; A.sub='vraag'; A.fb=null; },
+  render:function(){
+    var g=this;
+    if(A.fase==='start') return startscherm(g);
+    if(A.fase==='uitslag'){ var s=A.score; return resultaatHtml(s>=9?'Aangenomen! 🎉':s>=6?'Bijna! Je krijgt een tweede gesprek':'Niet aangenomen… nog niet!', s>=9?'Robin is overtuigd. Je hebt de eindbaas verslagen!':'Lees de feedback nog eens en probeer het opnieuw. Gebruik de beste antwoorden in je voorbereiding hieronder.'); }
+    var q=g.vragen[A.i];
+    var h='<div class="baas"><span class="av-rond">'+avatarSvg(AV_ROBIN)+'</span><div class="baas-meter"><b>Robin de Wit</b><small>IT-manager · CloudWerk</small><div style="font-size:12px;margin-top:6px;color:#e4c9ea">Overtuigd: '+A.punten+'/12 (9 nodig)</div>'+balk(A.punten/12)+'</div></div>';
+    h+='<div class="voortgang-g"><span>Vraag '+(A.i+1)+' van '+g.vragen.length+'</span></div><div class="spreek">💬 '+q.v+'</div>';
+    if(A.sub==='vraag') h+='<div class="opties">'+q.o.map(function(o,j){ return '<button class="optie" data-g="kies" data-i="'+j+'"'+(j===0?' data-focus':'')+'>'+vul(o.t)+'</button>'; }).join('')+'</div>';
+    else h+='<div class="fb '+(A.fb.p===2?'goed':A.fb.p===1?'half':'fout')+'" role="status"><b>'+(A.fb.p===2?'✓ Robin knikt tevreden (+2)':A.fb.p===1?'~ Robin twijfelt (+1)':'✗ Robin fronst (+0)')+'</b>'+A.fb.fb+'</div><div class="acties"><button class="knop primair" data-g="verder" data-focus>'+(A.i<g.vragen.length-1?'Volgende vraag →':'Wat vindt Robin?')+'</button></div>';
+    return h;
+  },
+  act:function(a, el){
+    if(a==='kies'){ var o=this.vragen[A.i].o[+el.dataset.i]; A.punten+=o.p; A.fb=o; A.sub='fb'; tekenGame(); return; }
+    if(a==='verder'){ A.i++; if(A.i>=this.vragen.length) finishGame(A.punten,12); else A.sub='vraag'; tekenGame(); }
+  }
+};
+
+/* ---------- 8. Doen of niet doen? ---------- */
+GAMES.dilemma = {
+  titel:'Doen of niet doen?', emoji:'⚡', kort:'Tien situaties op de werkvloer. Beslis snel: doen of niet doen? Je hebt 10 seconden per situatie.',
+  uitleg:'Tien situaties die je op je stage kunt tegenkomen. Beslis snel: doe je het wel of niet? Je hebt 10 seconden per situatie.',
+  items:[
+    {t:'Een collega vraagt of je even zijn wachtwoord wilt intypen. “Kom op, het is voor het werk!”', doen:false, u:'Wachtwoorden deel of gebruik je nooit, ook niet van collega’s. Leg vriendelijk uit waarom niet.'},
+    {t:'Je bent ziek. Je meldt je vóór werktijd af bij je stagebegeleider én bij school.', doen:true, u:'Precies goed. Afmelden doe je altijd op tijd, bij allebei.'},
+    {t:'Je vindt een USB-stick op de parkeerplaats. Je stopt hem in je werklaptop om te kijken van wie hij is.', doen:false, u:'Een onbekende USB-stick kan malware bevatten. Geef hem af bij de IT-afdeling.'},
+    {t:'Je wilt een handig programma installeren op een bedrijfscomputer. Je vraagt eerst toestemming.', doen:true, u:'Goed zo. Zonder toestemming iets installeren kan het netwerk in gevaar brengen.'},
+    {t:'Je maakt een foto van een scherm met klantgegevens om aan vrienden te laten zien wat je doet.', doen:false, u:'Klantgegevens zijn vertrouwelijk. Geen foto’s van schermen of documenten.'},
+    {t:'Je begrijpt een opdracht niet. Je vraagt het aan je begeleider.', doen:true, u:'Vragen stellen is juist professioneel. Zo voorkom je fouten.'},
+    {t:'Je begeleider wil dat je 45 uur per week werkt, zonder overleg met school.', doen:false, u:'Je uren staan in je stageovereenkomst. Bespreek dit met school voordat je ja zegt.'},
+    {t:'Je krijgt een mail: “Uw account wordt geblokkeerd, klik hier.” Je klikt op de link.', doen:false, u:'Dit is phishing. Niet klikken en meld de mail bij de IT-afdeling.'},
+    {t:'Je bent 15 minuten te laat door de bus. Je laat het je begeleider zo snel mogelijk weten.', doen:true, u:'Netjes. Laat altijd van je horen als je later bent.'},
+    {t:'Je vertelt op een verjaardag welke klanten je stagebedrijf heeft en welke problemen ze hebben.', doen:false, u:'Wat je op je werk hoort, blijft op je werk. Dat heet geheimhouding.'}
+  ],
+  begin:function(){ A.i=0; A.goed=0; A.sub='vraag'; A.tijd=10; A.extra={wachtwoord:false}; A.laat=false; },
+  render:function(){
+    var g=this;
+    if(A.fase==='start') return startscherm(g,true);
+    if(A.fase==='uitslag') return resultaatHtml(A.score>=9?'Werkvloer-pro!':A.score>=7?'Goed bezig!':'Lees de gouden regels nog eens', 'Je had '+A.score+' van de 10 situaties goed. De gouden regels voor ICT-stagiairs staan in de missie hieronder.');
+    var it=g.items[A.i];
+    var h='<div class="voortgang-g"><span>Situatie '+(A.i+1)+' van 10</span><span>✅ '+A.goed+' goed</span></div>';
+    if(A.sub==='vraag' && !INST.geenTijd) h+='<div class="timer"><span id="dl-tijd">'+A.tijd+' s</span>'+balk(A.tijd/10).replace('<i ','<i id="dl-balk" ')+'</div>';
+    h+='<div class="dilemma">'+it.t+'</div>';
+    if(A.sub==='vraag') h+='<div class="dk"><button class="knop primair" data-g="kies" data-i="1" data-focus>✅ Doen</button><button class="knop" data-g="kies" data-i="0" style="background:#fdecea;border-color:var(--rood);color:#8a2219;box-shadow:0 3px 0 #e2a39e">❌ Niet doen</button></div>';
+    else h+='<div class="fb '+(A.juist?'goed':'fout')+'" role="status"><b>'+(A.laat?'⏰ Te laat! ':'')+(A.juist?'✓ Goed!':'✗ Fout.')+' Juist is: '+(it.doen?'doen':'niet doen')+'.</b>'+it.u+'</div><div class="acties"><button class="knop primair" data-g="verder" data-focus>'+(A.i<9?'Volgende →':'Bekijk je score')+'</button></div>';
+    return h;
+  },
+  na:function(){
+    if(A.fase!=='spel' || A.sub!=='vraag' || INST.geenTijd || A.timer) return;
+    var g=this;
+    A.timer=setInterval(function(){
+      A.tijd--;
+      var t=document.getElementById('dl-tijd'), b=document.getElementById('dl-balk');
+      if(t) t.textContent=Math.max(0,A.tijd)+' s'; if(b) b.style.width=Math.max(0,A.tijd/10*100)+'%';
+      if(A.tijd<=0){ stopTimer(); A.laat=true; g.beoordeel(null); }
+    },1000);
+  },
+  beoordeel:function(doen){
+    var it=this.items[A.i]; A.juist=(doen===it.doen); if(A.juist) A.goed++;
+    if(A.i===0) A.extra.wachtwoord=A.juist;
+    A.sub='fb'; tekenGame();
+  },
+  act:function(a, el){
+    if(a==='kies'){ stopTimer(); A.laat=false; this.beoordeel(el.dataset.i==='1'); return; }
+    if(a==='verder'){ A.i++; if(A.i>=10) finishGame(A.goed,10,A.extra); else { A.sub='vraag'; A.tijd=10; A.laat=false; } tekenGame(); }
+  }
+};
+
+/* ---------- 9. Eindquiz ---------- */
+GAMES.eindquiz = {
+  titel:'Eindquiz: weet jij het nog?', emoji:'🧠', kort:'Zes vragen over alle levels. Nodig voor je certificaat!',
+  uitleg:'Zes vragen over alles wat je de afgelopen weken hebt geleerd. Je hebt de eindquiz nodig voor je certificaat.',
+  vragen:[
+    {v:'Hoe lang kijkt een werkgever gemiddeld naar een cv bij de eerste selectie?', o:['5 minuten','30 seconden','Een uur'], j:1, u:'Ongeveer 30 seconden. Daarom moet het belangrijkste meteen opvallen.'},
+    {v:'Waar vind je erkende leerbedrijven?', o:['Op s-bb.nl','Op Marktplaats','Op Instagram'], j:0, u:'Erkende leerbedrijven staan bij SBB: s-bb.nl.'},
+    {v:'Wat zet je in het onderwerp van een sollicitatiemail?', o:['stage','Niets, dat is niet nodig','Stage-aanvraag Medewerker ICT – jouw naam'], j:2, u:'Een duidelijk onderwerp zorgt dat je mail gelezen wordt.'},
+    {v:'Je mailt je cv en brief naar een bedrijf. Hoe stuur je de bestanden mee?', o:['Als Word-bestand “document1.docx”','Als PDF met een duidelijke naam, zoals “CV Sanne de Vries.pdf”','Als screenshot van je scherm'], j:1, u:'Een PDF ziet er bij iedereen hetzelfde uit, en met een duidelijke naam weet de werkgever meteen van wie hij is.'},
+    {v:'Welk antwoord op “Wat is je grootste zwakte?” is het sterkst?', o:['“Ik heb geen zwaktes.”','Een echte zwakte, plus wat je eraan doet','“Weet ik niet.”'], j:1, u:'Eerlijk zijn én laten zien dat je eraan werkt: dat waardeert een werkgever.'},
+    {v:'Waar staan je stage-uren en de naam van je begeleider?', o:['In je cv','In je stageovereenkomst','Op je LinkedIn'], j:1, u:'De stageovereenkomst regelt de afspraken tussen jou, school en het bedrijf.'}
+  ],
+  begin:function(){ A.i=0; A.goed=0; A.sub='vraag'; A.keuze=null; },
+  render:function(){
+    var g=this;
+    if(A.fase==='start') return startscherm(g);
+    if(A.fase==='uitslag') return resultaatHtml(A.score>=5?'Klaar voor de start!':'Goed geprobeerd!', 'Je had '+A.score+' van de 6 vragen goed.'+(rugzakVol()?' Je rugzak is vol: je certificaat staat klaar!':' Maak je rugzak vol om je certificaat te halen.'), certificaatOpen()?'<div class="acties" style="justify-content:center"><button class="knop goud" data-a="certificaat">🏆 Bekijk je certificaat</button></div>':'');
+    var q=g.vragen[A.i];
+    var h='<div class="voortgang-g"><span>Vraag '+(A.i+1)+' van 6</span><span>✅ '+A.goed+' goed</span></div><div class="vraag-kop">'+q.v+'</div><div class="opties">'+
+      q.o.map(function(o,j){ var cls=A.sub==='fb'?(j===q.j?' goed':j===A.keuze?' fout':''):''; return '<button class="optie'+cls+'" data-g="kies" data-i="'+j+'"'+(A.sub==='fb'?' disabled':'')+(j===0&&A.sub==='vraag'?' data-focus':'')+'>'+o+'</button>'; }).join('')+'</div>';
+    if(A.sub==='fb') h+='<div class="fb '+(A.keuze===q.j?'goed':'fout')+'" role="status"><b>'+(A.keuze===q.j?'✓ Goed!':'✗ Helaas.')+'</b>'+q.u+'</div><div class="acties"><button class="knop primair" data-g="verder" data-focus>'+(A.i<5?'Volgende →':'Bekijk je score')+'</button></div>';
+    return h;
+  },
+  act:function(a, el){
+    if(a==='kies' && A.sub==='vraag'){ A.keuze=+el.dataset.i; if(A.keuze===this.vragen[A.i].j) A.goed++; A.sub='fb'; tekenGame(); return; }
+    if(a==='verder'){ A.i++; if(A.i>=6) finishGame(A.goed,6); else { A.sub='vraag'; A.keuze=null; } tekenGame(); }
+  }
+};
+
+/* ---------- start ---------- */
+if(!location.hash) history.replaceState(null,'','#kaart');
+renderView();
+checkVoortgang();
+if(EERSTE_KEER){ bewaarS(); toonEditor(); }
+
+</script>
+<script src="colofon.js"></script>
+</body>
+</html>
