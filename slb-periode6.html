@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SLB periode 6 · Van student naar ICT-professional</title>
+<title>SLB · Van student naar ICT-professional</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -247,7 +247,7 @@ textarea.groot{min-height:170px;height:30vh}
 }
 @media print{header.top .top-r,.voortgang,.deelbalk,#navbar{display:none}body{overflow:visible}.app{height:auto}.eind{background:#fff;color:#000;border:2px solid #000}.eind h2{color:#000}}
 
-/* ===================== Module SLB periode 6 ===================== */
+/* ===================== Module SLB: Van student naar ICT-professional ===================== */
 .scherm.stil{animation:none}
 .top-r a.toplink,.top-r a.toplink:visited{color:var(--zacht);font-size:12.5px;text-decoration:underline}
 .top-r a.toplink:hover{color:var(--tekst)}
@@ -573,7 +573,7 @@ const LESSEN = [
  docent: {voor: 'Bedenk een fout die je zelf ooit maakte als ICT\'er of docent.',
    intro: ['Vertel je eigen fout. Dat maakt het veilig om over fouten te praten.', 'Laat de stelling kiezen. Vraag vooral door bij wie "eens" kiest.', 'Introduceer het scenario met Sandra. Studenten werken in duo\'s.'],
    zelf: 'Een scenario met een vergeten back-up: eerste reactie, wat zeg je tegen Sandra, stappen in de goede volgorde en hoe voorkom je het. Daarna 7 kaarten: meteen melden of zelf oplossen? Ze sluiten af met een eigen fout.',
-   tip: 'Speel in de nabespreking zelf Sandra. Laat een duo hun excuus hardop tegen jou zeggen. Koppel de kaart over de verkeerd verstuurde mail aan security uit periode 6: dat is een datalek.'},
+   tip: 'Speel in de nabespreking zelf Sandra. Laat een duo hun excuus hardop tegen jou zeggen. Koppel de kaart over de verkeerd verstuurde mail aan wat ze bij security hebben geleerd: dat is een datalek.'},
  nabespreking: ['Waarom is een fout verbergen gevaarlijker dan de fout zelf?', 'Bij welke kaart twijfelde je: melden of zelf oplossen?', 'Wie durft een eigen fout te delen? Wat heb je ervan geleerd?'],
  schermen: [
   {type: 'intro', tekst: 'Iedereen maakt fouten, ook ervaren ICT\'ers. Het verschil zit in wat je <b>daarna</b> doet. Vandaag los je een ICT-crisis op.'},
@@ -615,7 +615,7 @@ const LESSEN = [
  docent: {voor: 'Zorg dat je ChatGPT of Copilot kunt laten zien op het bord.',
    intro: ['Vraag: wie gebruikt AI? Waarvoor?', 'Stel live een ICT-vraag aan een AI-tool. Laat zien dat het antwoord soms (een beetje) fout is.', 'Leg uit: op stage gelden regels voor AI. Die zijn per bedrijf anders.'],
    zelf: 'Twee rondes met kaarten: "AI of mens?" en "Mag dit in ChatGPT?". Daarna kiezen ze 3 vaardigheden die belangrijk blijven en schrijven ze hoe ze zichzelf over 5 jaar zien (met hun keuze uit les 1).',
-   tip: 'Koppel aan security uit periode 6: klantgegevens in een AI-tool kan een datalek zijn. Laat iedereen de vraag "Welke AI-tools mag ik hier gebruiken?" opschrijven voor de eerste stagedag.'},
+   tip: 'Koppel aan wat ze bij security hebben geleerd: klantgegevens in een AI-tool kan een datalek zijn. Laat iedereen de vraag "Welke AI-tools mag ik hier gebruiken?" opschrijven voor de eerste stagedag.'},
  nabespreking: ['Bij welke kaart bij "AI of mens?" was je het niet eens met het antwoord?', 'Gebruik jij AI al? Waarvoor wel en waarvoor niet?', 'Wat moet jij nog leren om over 5 jaar nodig te zijn?'],
  schermen: [
   {type: 'intro', tekst: 'AI verandert het werk in de ICT. Welke taken neemt AI over? Wat blijft mensenwerk? En wat mag je wel en niet in een AI-tool zetten?'},
@@ -861,7 +861,7 @@ function renderOverzicht(){
   const n = naam();
   d.innerHTML = `
   <section class="hero klein"><div class="grootA">${A_SVG}</div>
-    <span class="label">Studieloopbaan · periode 6</span>
+    <span class="label">Studieloopbaan</span>
     <h1>Van student naar ICT-professional</h1>
     <p>${n ? 'Hoi ' + esc(n) + '! ' : ''}8 lessen over je keuze na je diploma, je stage en op eigen benen staan. Je docent start elke les klassikaal. Daarna werk je zelf, en je sluit samen af.</p>
     <p class="voortgangtekst"><b>${klaar} van 8</b> lessen afgerond</p>
@@ -883,7 +883,7 @@ function renderDocent(){
   const lst = a => a.map(x => `<li>${x}</li>`).join('');
   d.innerHTML = `
   <section class="hero klein"><div class="grootA">${A_SVG}</div><span class="label">Voor de docent</span><h1>Docentenhandleiding</h1>
-    <p>Module <b>Van student naar ICT-professional</b>: 8 SLB-lessen van 90 minuten voor periode 6.</p></section>
+    <p>Module <b>Van student naar ICT-professional</b>: 8 SLB-lessen van 90 minuten.</p></section>
   <div class="docent">
     <details open><summary><span class="dot" style="background:var(--tekst)"></span>Zo werkt de module</summary>
       <h4>Opbouw van elke les</h4>
@@ -1218,7 +1218,7 @@ T.terugblik = (s, d) => {
 T.cert = (s, d) => {
   const n = LESSEN.filter(l => l.nr < 8 && status(l) === 'klaar').length + 1;
   const nm = naam();
-  d.innerHTML = `<section class="eind cert print"><div class="grootA">${A_SVG}</div><span class="label">Studieloopbaan · periode 6</span>
+  d.innerHTML = `<section class="eind cert print"><div class="grootA">${A_SVG}</div><span class="label">Studieloopbaan</span>
     <div class="lvl">LEVEL UP!</div>
     <h2 style="margin-top:8px">${nm ? esc(nm) + ' is' : 'Je bent'} klaar voor de echte wereld</h2>
     <p>Module <b>Van student naar ICT-professional</b>: ${n} van 8 lessen afgerond.</p>
