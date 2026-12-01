@@ -246,6 +246,15 @@ textarea.groot{min-height:170px;height:30vh}
   .hero .grootA{width:120px;opacity:.4}
 }
 @media print{header.top .top-r,.voortgang,.deelbalk,#navbar{display:none}body{overflow:visible}.app{height:auto}.eind{background:#fff;color:#000;border:2px solid #000}.eind h2{color:#000}}
+
+/* ===== Brede weergave op laptop (≥1024px): meer ruimte, tekst blijft leesbaar ===== */
+@media (min-width:1024px){
+  .app{max-width:1120px}
+  .scherm p,.scherm .hint,.scherm li{max-width:78ch}
+  .opties{grid-template-columns:1fr 1fr}
+  .opties.een{grid-template-columns:1fr}
+  .hero > *:not(.grootA){max-width:700px}
+}
 </style>
 </head>
 <body>

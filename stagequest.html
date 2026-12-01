@@ -548,6 +548,15 @@ details.docent{background:var(--vlak);border:0}
 .in-popup .hud-binnen{padding-right:66px}
 .in-popup .arena{padding-top:64px}
 @media(max-width:640px){.in-popup .arena{padding-top:58px}}
+
+/* ===== Brede weergave op laptop (≥1024px) ===== */
+@media (min-width:1024px){
+  .container,.hud-binnen,.voet{max-width:1100px}
+  .banner > *:not(.grootA){max-width:720px}
+  .held > *:not(.grootA){max-width:620px}
+  .m-uitleg,.m-body p{max-width:80ch}
+  .arena-kaart{max-width:860px}
+}
 </style>
 </head>
 <body>
